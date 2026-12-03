@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS 매일 수집 예시.
+  1. YOU를 내 사용자 이름으로, REPO 경로를 수집용 clone 경로로 바꾼다.
+     ~/Documents 안의 폴더는 launchd 작업이 못 읽을 수 있으니 ~/Library/Application Support 같은 곳을 쓴다.
+  2. ~/Library/LaunchAgents/epoche.collect.plist 로 저장한다.
+  3. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/epoche.collect.plist
+  Mac이 자고 있었으면 깨어난 뒤 한 번 실행된다.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>epoche.collect</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/YOU/Library/Application Support/epoche/collector/automation/collect.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>REPO</key><string>/Users/YOU/Library/Application Support/epoche/collector</string>
+    <key>PATH</key><string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>45</integer></dict>
+  <key>StandardOutPath</key><string>/Users/YOU/Library/Logs/epoche-collect.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/Library/Logs/epoche-collect.log</string>
+</dict>
+</plist>

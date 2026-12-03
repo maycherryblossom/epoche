@@ -1,0 +1,12 @@
+# 개인 설정과 내 자료는 올리지 않는다
+epoche/epoche.toml
+vault/
+figs/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.webp
+__pycache__/
+.DS_Store
+.env

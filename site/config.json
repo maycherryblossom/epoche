@@ -1,0 +1,259 @@
+{
+ "tabs": [
+  {
+   "key": "etc",
+   "name": "논문",
+   "file": "data/papers-etc.json",
+   "kind": "paper",
+   "categories": {
+    "A": "공간·3D 이해",
+    "B": "에이전트",
+    "C": "월드모델·시뮬레이션",
+    "D": "센싱·인터페이스",
+    "E": "그 밖",
+    "F": "먼저 나서는 AI(proactive)",
+    "G": "영상 생성·편집"
+   },
+   "group": "papers"
+  },
+  {
+   "key": "feed",
+   "name": "뉴스",
+   "file": "feed.json",
+   "kind": "feed",
+   "categories": {
+    "A": "시나리오",
+    "B": "사용기",
+    "C": "딜·뉴스"
+   }
+  },
+  {
+   "key": "social",
+   "name": "사용기",
+   "file": "social.json",
+   "kind": "feed",
+   "categories": {
+    "A": "활용법",
+    "B": "후기",
+    "C": "문제·토론"
+   }
+  }
+ ],
+ "topics": [
+  {
+   "id": "P1",
+   "name": "Proactive 비서·개입 시점",
+   "kw": [
+    "proactive",
+    "먼저",
+    "개입",
+    "interrupt",
+    "알림",
+    "타이밍"
+   ]
+  },
+  {
+   "id": "P2",
+   "name": "절차 보조·실수 방지",
+   "kw": [
+    "절차",
+    "procedural",
+    "실수",
+    "mistake",
+    "오류",
+    "단계"
+   ]
+  },
+  {
+   "id": "P3",
+   "name": "World model·예측",
+   "kw": [
+    "world model",
+    "월드모델",
+    "월드 모델",
+    "예측",
+    "forecast",
+    "시뮬레이션"
+   ]
+  },
+  {
+   "id": "P4",
+   "name": "영상 이해·생성·편집",
+   "kw": [
+    "영상",
+    "video",
+    "편집",
+    "생성",
+    "egocentric"
+   ]
+  },
+  {
+   "id": "P5",
+   "name": "에이전트",
+   "kw": [
+    "에이전트",
+    "agent",
+    "위임",
+    "자동화",
+    "computer use"
+   ]
+  },
+  {
+   "id": "P6",
+   "name": "공간·3D",
+   "kw": [
+    "공간",
+    "3d",
+    "재구성",
+    "스캔",
+    "spatial"
+   ]
+  },
+  {
+   "id": "P7",
+   "name": "웨어러블·센싱",
+   "kw": [
+    "웨어러블",
+    "안경",
+    "glasses",
+    "센서",
+    "imu",
+    "시선"
+   ]
+  },
+  {
+   "id": "P8",
+   "name": "XR·지각·햅틱",
+   "kw": [
+    "xr",
+    "vr",
+    "augmented reality",
+    "mixed reality",
+    "지각",
+    "햅틱",
+    "렌더링"
+   ]
+  }
+ ],
+ "inbox": {
+  "vault": "Research",
+  "folder": "papers/_inbox/"
+ },
+ "collect": {
+  "papers": {
+   "days": 14,
+   "queries": [
+    {
+     "name": "먼저 말하는 스트리밍 영상 비서",
+     "q": "abs:\"streaming video\" AND (abs:proactive OR abs:\"when to respond\" OR abs:\"real-time\")"
+    },
+    {
+     "name": "온라인·라이브 영상 이해",
+     "q": "(abs:\"online video\" OR abs:\"live video\" OR abs:\"video stream\") AND (abs:assistant OR abs:LLM OR abs:VLM)"
+    },
+    {
+     "name": "Proactive 비서·개입 시점",
+     "q": "abs:proactive AND (abs:assistant OR abs:agent) AND (abs:video OR abs:egocentric OR abs:wearable OR abs:multimodal)"
+    },
+    {
+     "name": "절차 보조·실수 감지",
+     "q": "(abs:procedural OR abs:\"task guidance\" OR abs:\"mistake detection\") AND (abs:video OR abs:egocentric)"
+    },
+    {
+     "name": "World model (상호작용·1인칭)",
+     "q": "abs:\"world model\" AND (abs:egocentric OR abs:interactive OR abs:embodied OR abs:household)"
+    },
+    {
+     "name": "스마트 안경·웨어러블 AI",
+     "q": "abs:\"smart glasses\" OR abs:\"AI glasses\" OR (abs:wearable AND abs:\"vision-language\")"
+    },
+    {
+     "name": "영상 편집·생성 에이전트",
+     "q": "abs:video AND (abs:editing OR abs:generation) AND abs:agent"
+    }
+   ],
+   "seeds": [
+    {
+     "name": "LiveCue",
+     "arxiv": "2611.40933"
+    },
+    {
+     "name": "Speak When You See It",
+     "arxiv": "2611.30895"
+    },
+    {
+     "name": "StreamBridge",
+     "arxiv": "2505.05467"
+    }
+   ]
+  },
+  "news": {
+   "about": "AI 에이전트, Physical AI(로봇·world model), 스마트 안경·XR·웨어러블, AI 홈 제어",
+   "days": 3,
+   "per_day": {
+    "feed": [
+     5,
+     12
+    ],
+    "social": [
+     4,
+     10
+    ]
+   },
+   "sources": {
+    "news": [
+     "회사 블로그·뉴스룸",
+     "The Robot Report",
+     "IEEE Spectrum",
+     "TechCrunch",
+     "The Verge",
+     "UploadVR",
+     "Road to VR",
+     "9to5Google",
+     "Android Authority",
+     "BBC Technology",
+     "로봇신문",
+     "전자신문",
+     "ZDNet Korea",
+     "블로터",
+     "네이버 뉴스 IT/과학"
+    ],
+    "community": [
+     "Hacker News (hn.algolia.com API)",
+     "GeekNews (news.hada.io)",
+     "Reddit",
+     "X",
+     "Threads",
+     "YouTube",
+     "Medium",
+     "Substack",
+     "브런치",
+     "velog",
+     "Product Hunt"
+    ]
+   },
+   "keywords": [
+    "always-on agent",
+    "computer use agent",
+    "agent review",
+    "I tried",
+    "after a week with",
+    "what broke",
+    "Show HN",
+    "Ask HN",
+    "humanoid deployment",
+    "robot pilot",
+    "world model",
+    "smart glasses review",
+    "AI glasses",
+    "smart home AI",
+    "피지컬 AI",
+    "휴머노이드",
+    "AI 에이전트",
+    "스마트 글래스",
+    "AI 홈"
+   ],
+   "exclude": []
+  }
+ }
+}

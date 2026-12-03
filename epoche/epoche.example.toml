@@ -1,0 +1,14 @@
+# epoche.toml 로 복사해서 고쳐 쓰세요. (epoche.toml 은 git에 올라가지 않아요)
+
+# Obsidian 볼트 경로. 상대 경로는 이 파일 기준이에요.
+vault = "../vault"
+
+# 볼트 안 폴더
+papers_folder = "papers"
+figures_folder = "figs"
+
+# 노트 모양 템플릿 폴더 (paper.md). 내 Obsidian 노트 형식에 맞게 바꿔 쓰세요.
+templates = "templates"
+
+# 논문 첫 피규어를 로컬 볼트에 저장할지. 공개 저장소에는 절대 올리지 않아요.
+figures = true

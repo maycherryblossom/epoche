@@ -1,0 +1,18 @@
+/* 테마: 색과 폰트만 둔다. 다른 테마로 바꿀 때 이 파일만 바꾼다.
+   index.html의 CSS는 여기 있는 변수만 쓴다. */
+:root{
+  color-scheme:light dark;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,"Noto Sans KR",sans-serif;
+  --bg:light-dark(#fafafa,#121314);
+  --paper:light-dark(#ffffff,#1b1c1e);
+  --ink:light-dark(#18181a,#ececee);
+  --sub:light-dark(#3c3c40,#c8c8cc);
+  --mut:light-dark(#6b6b70,#9b9ba1);
+  --faint:light-dark(#9a9aa0,#6c6c72);
+  --line:light-dark(#e6e6e9,#2a2b2e);
+  --acc:light-dark(#2457e6,#8ea8ff);
+  --hi:light-dark(#fff1c4,#4a3d12);
+  --A:#2457e6;--B:#e5484d;--C:#d97706;--D:#0e9f8e;--E:#0a7cc2;--F:#db2777;--G:#6d28d9;--H:#5f6b00;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
