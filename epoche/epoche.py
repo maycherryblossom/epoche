@@ -5,6 +5,10 @@
   python3 epoche/epoche.py verify            # 학회 '저자 표기'만 있는 노트를 다시 확인
   python3 epoche/epoche.py verify --all
   python3 epoche/epoche.py venue "논문 제목"   # 노트 없이 학회만 확인
+  python3 epoche/epoche.py fetch 2612.01152    # 본문·그림을 sources/<id>/에 받기 (에이전트가 읽을 사본)
+  python3 epoche/epoche.py crop sources/<id>/paper.pdf 4 fig-03.png 0.1 0.2 0.9 0.5   # 그림 다시 자르기
+  python3 epoche/epoche.py thumbs               # 사이트 논문 카드에 썸네일 채우기 (site/img/, 로컬만)
+  python3 epoche/epoche.py check 노트.md        # 노트가 skill 규칙을 지켰는지 검사
 
 결정적인 일(메타데이터, 라이선스, 학회 확인, 피규어 저장, 노트 만들기)만 한다.
 한 줄 훅·요약·테마는 AI 에이전트가 skills/ 규칙대로 노트에 채운다.
@@ -365,6 +369,51 @@ def cmd_venue(args, cfg):
         time.sleep(0.5)
 
 
+def _load(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def cmd_fetch(args, cfg):
+    source = _load("source")
+    root = Path(args.out) if args.out else HERE.parent / "sources"
+    for item in args.items:
+        aid = arxiv_id(item)
+        ver = arxiv_meta(aid)["version"]
+        source.fetch(aid, ver, root / aid if not args.out or len(args.items) > 1 else root, get)
+        time.sleep(1)
+
+
+def cmd_crop(args, cfg):
+    source = _load("source")
+    box = [float(x) for x in args.box] if args.box else None
+    print(source.render(args.pdf, args.page, args.out, box=box, zoom=args.zoom))
+
+
+def cmd_thumbs(args, cfg):
+    source, thumbs = _load("source"), _load("thumbs")
+    site = HERE.parent / "site"
+    maker = lambda aid, out: thumbs.make_thumb(aid, out, get, source)
+    total = 0
+    for f in sorted((site / "data").glob("*.json")):
+        n = thumbs.add_thumbs(f, site / "img", maker, limit=args.limit, log=print)
+        print(f"{f.name}: 썸네일 {n}개")
+        total += n
+    if not source.has_pymupdf():
+        print("PyMuPDF가 없어 HTML 그림만 썼다. 그림이 빠진 논문은 python3 -m pip install pymupdf 후 다시 실행")
+
+
+def cmd_check(args, cfg):
+    check = _load("check_note")
+    bad = 0
+    for f in args.notes:
+        bad += check.report(Path(f), kind=args.kind)
+    sys.exit(1 if bad else 0)
+
+
 def main():
     ap = argparse.ArgumentParser(prog="epoche", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config")
@@ -380,9 +429,23 @@ def main():
     v.add_argument("--all", action="store_true", help="이미 확인된 노트도 다시 확인")
     w = sub.add_parser("venue", help="제목으로 학회 채택 여부만 확인 (노트 없이)")
     w.add_argument("titles", nargs="+")
+    f = sub.add_parser("fetch", help="본문·그림을 로컬 사본으로 받기 (sources/<id>/)")
+    f.add_argument("items", nargs="+", help="arXiv 번호나 링크")
+    f.add_argument("--out", help="저장할 폴더 (기본: 저장소의 sources/<id>/)")
+    r = sub.add_parser("crop", help="PDF 쪽 전체나 일부를 그림으로 (PyMuPDF 필요). 자동으로 잘린 그림을 고칠 때")
+    r.add_argument("pdf")
+    r.add_argument("page", type=int, help="1부터 센 쪽 번호")
+    r.add_argument("out")
+    r.add_argument("box", nargs="*", help="x0 y0 x1 y1: 쪽 크기에 대한 0~1 비율. 없으면 쪽 전체")
+    r.add_argument("--zoom", type=float, default=3)
+    t = sub.add_parser("thumbs", help="사이트 논문 카드 썸네일을 site/img/에 만든다 (로컬만, 커밋 안 됨)")
+    t.add_argument("--limit", type=int, help="파일마다 최대 몇 편")
+    c = sub.add_parser("check", help="노트가 skill 규칙을 지켰는지 검사 (어기면 종료 코드 1)")
+    c.add_argument("notes", nargs="+")
+    c.add_argument("--kind", choices=["auto", "paper", "deep"], default="auto")
     args = ap.parse_args()
     cfg = load_config(args.config)
-    {"add": cmd_add, "verify": cmd_verify, "venue": cmd_venue}[args.cmd](args, cfg)
+    {"add": cmd_add, "verify": cmd_verify, "venue": cmd_venue, "fetch": cmd_fetch, "crop": cmd_crop, "thumbs": cmd_thumbs, "check": cmd_check}[args.cmd](args, cfg)
 
 
 if __name__ == "__main__":

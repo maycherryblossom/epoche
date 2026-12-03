@@ -1,6 +1,7 @@
 # 개인 설정과 내 자료는 올리지 않는다
 epoche/epoche.toml
 vault/
+sources/
 figs/
 *.pdf
 *.jpg

@@ -1,0 +1,169 @@
+import importlib.util, tempfile, unittest
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location("check_note", Path(__file__).parent / "check_note.py")
+cn = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cn)
+
+SUMMARY = "가" * 500
+
+PAPER = f"""---
+hook: "클라우드 답을 기다리며 엣지에서 도구 미리 돌리기"
+status: "read"
+summary_by: "ai"
+---
+# 제목
+
+## 한 줄
+한 문장이다.
+
+## 요약
+{SUMMARY}
+
+## 핵심 정리
+
+| 항목 | 내용 |
+|---|---|
+| 문제 | 지연 |
+| 입력 → 출력 | 질의 → 답 |
+| 방법 | 선실행 |
+| 학습 | 학습 없음 |
+| 평가 | 4개 과제 |
+| 주요 결과 | 평균 지연 38.8% 감소 |
+| 공개 | 코드 미공개 |
+| 한계 | 저자가 밝힌 한계 절 없음 |
+
+## 데이터셋
+- 자체 수집
+
+## 관계
+- 없음
+
+## 왜 볼 만한가
+P1에 닿는다.
+"""
+
+
+def errors(text, kind="auto", files=()):
+    with tempfile.TemporaryDirectory() as td:
+        for f in files:
+            Path(td, f).parent.mkdir(parents=True, exist_ok=True)
+            Path(td, f).write_bytes(b"x")
+        p = Path(td, "note.md")
+        p.write_text(text, encoding="utf-8")
+        return [m for lvl, m in cn.check(p, kind) if lvl == "ERROR"], [m for lvl, m in cn.check(p, kind) if lvl == "WARN"]
+
+
+class PaperNoteTest(unittest.TestCase):
+    def test_good_note_passes(self):
+        self.assertEqual(errors(PAPER)[0], [])
+
+    def test_missing_section(self):
+        e, _ = errors(PAPER.replace("## 관계\n- 없음\n", ""))
+        self.assertTrue(any("관계" in m for m in e))
+
+    def test_summary_too_short(self):
+        e, _ = errors(PAPER.replace(SUMMARY, "가" * 100))
+        self.assertTrue(any("요약" in m and "100" in m for m in e))
+
+    def test_missing_table_row(self):
+        e, _ = errors(PAPER.replace("| 공개 | 코드 미공개 |\n", ""))
+        self.assertTrue(any("공개" in m for m in e))
+
+    def test_empty_hook(self):
+        e, _ = errors(PAPER.replace('hook: "클라우드 답을 기다리며 엣지에서 도구 미리 돌리기"', 'hook: ""'))
+        self.assertTrue(any("hook" in m for m in e))
+
+    def test_template_placeholder_left(self):
+        e, _ = errors(PAPER.replace("P1에 닿는다.", "<site/config.json의 topics 중 어디에 닿는지>"))
+        self.assertTrue(any("자리표시" in m for m in e))
+
+    def test_banned_phrase(self):
+        e, _ = errors(PAPER.replace("한 문장이다.", "본 논문은 획기적인 방법을 제안한다."))
+        self.assertTrue(any("본 논문은" in m for m in e))
+        self.assertTrue(any("획기적" in m for m in e))
+
+    def test_haeyo_ending(self):
+        e, _ = errors(PAPER.replace("한 문장이다.", "한 문장이에요."))
+        self.assertTrue(any("해요체" in m for m in e))
+
+    def test_quote_block_is_ignored(self):
+        e, _ = errors(PAPER.replace("한 문장이다.", "한 문장이다.\n\n> [!quote]- 원문\n> 본 논문은 이라고 써도 인용이면 괜찮다"))
+        self.assertEqual(e, [])
+
+    def test_unread_body_warns(self):
+        _, w = errors(PAPER.replace("P1에 닿는다.", "P1에 닿는다. (본문 미확인)"))
+        self.assertTrue(any("본문 미확인" in m for m in w))
+
+    def test_long_english_sentence_warns(self):
+        eng = "We propose a novel framework that executes tools speculatively at the edge while the cloud model is still reasoning."
+        _, w = errors(PAPER.replace("한 문장이다.", eng))
+        self.assertTrue(any("영어" in m for m in w))
+
+    def test_results_without_number_warns(self):
+        _, w = errors(PAPER.replace("평균 지연 38.8% 감소", "지연이 줄었다"))
+        self.assertTrue(any("주요 결과" in m for m in w))
+
+
+DEEP = """---
+status: "done"
+---
+# QueueSpec
+### 한 줄
+
+> [!abstract] 요약
+> 요약이다.
+
+**Key Questions**
+1. 하나
+2. 둘
+3. 셋
+
+---
+
+## 1. 문제 정의
+본문이다.
+
+![Fig. 1 · 구조](figures/01-q/fig-01.png)
+
+## 5. 한계와 검토 사항
+
+| 한계 | 설명 |
+|---|---|
+| a | b |
+| a | b |
+| a | b |
+| a | b |
+| a | b |
+
+## 부록: 그림 목록
+
+| 그림 | 주요 내용 |
+|---|---|
+| Fig. 1 (p. 2) | 구조 |
+"""
+
+
+class DeepNoteTest(unittest.TestCase):
+    def test_good_deep_note_passes(self):
+        self.assertEqual(errors(DEEP, files=["figures/01-q/fig-01.png"])[0], [])
+
+    def test_missing_image_file(self):
+        e, _ = errors(DEEP)
+        self.assertTrue(any("fig-01.png" in m for m in e))
+
+    def test_no_figures_is_error(self):
+        e, _ = errors(DEEP.replace("![Fig. 1 · 구조](figures/01-q/fig-01.png)", ""))
+        self.assertTrue(any("그림" in m for m in e))
+
+    def test_too_few_key_questions(self):
+        e, _ = errors(DEEP.replace("3. 셋\n", ""), files=["figures/01-q/fig-01.png"])
+        self.assertTrue(any("Key Questions" in m for m in e))
+
+    def test_auto_detects_deep(self):
+        self.assertEqual(cn.detect_kind(DEEP), "deep")
+        self.assertEqual(cn.detect_kind(PAPER), "paper")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,7 +18,13 @@ description: 받은함에 담긴 논문 노트(epoche add나 사이트의 "받�
 ## 0. 입력과 출력
 
 - 입력: 받은함 노트 하나(`<papers>/<arxiv>.md`, 머리말에 `arxiv`, `title`, `url`이 있다). `<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`다.
-- 원문: `https://arxiv.org/abs/<id>`(초록)와 `https://arxiv.org/html/<id>`(본문 HTML, 없으면 PDF)를 연다. **본문을 열지 못하면 초록에 있는 것만 쓰고** 요약 끝에 "본문 미확인"을 단다.
+- **먼저 [example.md](example.md)를 읽는다.** 분량, 문체, 표 칸을 채우는 정도를 이 예시에 맞춘다.
+- 원문: 웹을 직접 열지 말고 먼저 로컬 사본을 받는다.
+  ```bash
+  python3 epoche/epoche.py fetch <arxiv>     # sources/<arxiv>/ 에 text.md, figures.md, status.json
+  ```
+  `status.json`의 `text`가 `html`이나 `pdf`면 **`text.md`를 처음부터 끝까지 읽고** 쓴다(초록만 보고 쓰지 않는다). 실험 설정·결과 수치·한계는 본문 뒤쪽(Evaluation, Discussion, Conclusion)에 있다.
+  명령을 실행할 수 없거나 `text`가 `none`이면 `https://arxiv.org/html/<id>`를 연다. 그래도 본문을 못 읽으면 초록에 있는 것만 쓰고 요약 끝에 "본문 미확인"을 단다.
 - 출력: 같은 노트의 빈 칸과 머리말 필드. 노트를 새로 만들지 않는다.
 - 사람이 이미 쓴 칸(`summary_by: me`, `## 내 메모`)은 건드리지 않는다.
 
@@ -86,7 +92,21 @@ description: 받은함에 담긴 논문 노트(epoche add나 사이트의 "받�
 - 저자의 해석과 작성자의 해석을 나눈다. 작성자 해석은 `(노트 작성자 의견)`.
 - 학회명은 `venue_verified: true`일 때만 쓴다. 아니면 arXiv로 둔다.
 
-## 3. 끝나고 할 일
+## 3. 검사
+
+```bash
+python3 epoche/epoche.py check <노트 경로>
+```
+
+ERROR가 0이 될 때까지 고친다. WARN은 하나씩 보고 이유가 있으면 둔다. 검사는 형식·분량·금지 표현만 본다. 내용은 아래를 스스로 확인한다.
+
+- [ ] 요약에 기존 한계, 방법이 작동하는 순서, 실험 설정(데이터·규모·비교 대상), 결과 수치가 모두 있다
+- [ ] 표의 수치가 `text.md`에 실제로 있다
+- [ ] 저자 주장과 (노트 작성자 의견)이 나뉘어 있다
+
+명령을 실행할 수 없는 에이전트는 위 목록과 `write-summary` 4장 목록으로 대신 확인한다.
+
+## 4. 끝나고 할 일
 
 1. 새 데이터셋이 나왔으면 `dataset-note` skill로 데이터셋 노트와 목록을 갱신한다.
 2. `link-notes` skill의 "함께 고치기" 목록을 따라 관계된 노트를 갱신한다.

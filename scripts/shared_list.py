@@ -5,7 +5,8 @@
 skills/fill-from-list/SKILL.md대로 원문을 열어 직접 채운다.
 
   python3 scripts/shared_list.py export --site <내 site 폴더> --out list    # 목록 만들기 (공유하는 쪽)
-  python3 scripts/shared_list.py todo --since 2026-12-01 --out todo.json     # 내 데이터에 없는 것 (받는 쪽)
+  python3 scripts/shared_list.py todo --out todo.json                        # 내 데이터에 없는 것 (받는 쪽)
+  python3 scripts/shared_list.py skip <url...> --reason "관심사 밖"             # 넣지 않기로 한 것 기록 (다시 안 나온다)
 """
 import argparse, json, sys
 from pathlib import Path
@@ -46,8 +47,23 @@ def export(site, out):
         print(f"{kind}: {len(items)}건 → {out / f'{kind}.json'}")
 
 
-def todo(listed, mine, since=None):
-    have = {x.get("url") for x in mine}
+def load_skipped(path):
+    return {x["url"] for x in load(path) if x.get("url")}
+
+
+def add_skipped(path, urls, reason=""):
+    """넣지 않기로 한 url을 기록한다. 다음 todo에서 빠진다."""
+    items = load(path)
+    have = {x.get("url") for x in items}
+    for u in urls:
+        if u not in have:
+            items.append({"url": u, "reason": reason})
+            have.add(u)
+    Path(path).write_text(dump(items), encoding="utf-8")
+
+
+def todo(listed, mine, since=None, skipped=()):
+    have = {x.get("url") for x in mine} | set(skipped)
     res = []
     for x in listed:
         if x.get("url") in have:
@@ -69,13 +85,23 @@ def main(argv=None):
     t.add_argument("--site", default="site")
     t.add_argument("--since", help="이 날짜(YYYY-MM-DD) 이후만")
     t.add_argument("--out", help="결과 JSON 파일 (없으면 화면에)")
+    t.add_argument("--skipped", default="skipped.json", help="넣지 않기로 한 url 기록 (기본: skipped.json)")
+    k = sub.add_parser("skip", help="넣지 않기로 한 url을 기록 (다음 todo에서 빠진다)")
+    k.add_argument("urls", nargs="+")
+    k.add_argument("--reason", default="")
+    k.add_argument("--skipped", default="skipped.json")
     a = ap.parse_args(argv)
     if a.cmd == "export":
         export(a.site, a.out)
         return
+    if a.cmd == "skip":
+        add_skipped(a.skipped, a.urls, a.reason)
+        print(f"{len(a.urls)}건 기록 → {a.skipped}", file=sys.stderr)
+        return
+    skipped = load_skipped(a.skipped)
     res = {}
     for kind, rel in SITE_FILES.items():
-        res[kind] = todo(load(Path(a.list) / f"{kind}.json"), load(Path(a.site) / rel), a.since)
+        res[kind] = todo(load(Path(a.list) / f"{kind}.json"), load(Path(a.site) / rel), a.since, skipped)
     text = json.dumps(res, ensure_ascii=False, indent=1)
     if a.out:
         Path(a.out).write_text(text, encoding="utf-8")

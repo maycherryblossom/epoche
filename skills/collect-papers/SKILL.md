@@ -76,7 +76,7 @@ python3 epoche/epoche.py venue "정식 영문 제목" "다른 제목" …
 - `d`: arXiv 첫 공개일(`published`).
 - `au`: 저자 두 명 + "외". 두 명 이하면 모두.
 - `ag`: 사용자를 대신해 스스로 계획하고 행동하는 에이전트를 다루면 `true`.
-- `tg`, `img`, `f`, `w`, `h`는 쓰지 않는다. 주제 태그는 사이트가 `topics` 핵심어로 붙이고, 피규어는 각자 로컬에서 `epoche add`로 받는다.
+- `tg`, `img`, `f`, `w`, `h`는 쓰지 않는다. 주제 태그는 사이트가 `topics` 핵심어로 붙이고, 썸네일은 사람이 로컬에서 `python3 epoche/epoche.py thumbs`로 만든다(매일 자동 수집 중에는 만들지 않는다).
 
 `hook`과 `s`는 **`skills/write-summary/SKILL.md`의 논문 규칙대로** 쓴다(기존 한계 → 방법 → 실험 설정 → 결과 → 단서, ~다 체, 초록 옮기지 않기, 수치는 비교 대상과 함께). 내기 전 그 파일 4장의 확인 목록을 한 번 거친다.
 

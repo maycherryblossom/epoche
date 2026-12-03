@@ -1,0 +1,181 @@
+"""노트가 skills/paper-note, skills/deep-note 규칙을 지켰는지 검사한다 (표준 라이브러리만).
+
+  python3 epoche/epoche.py check 노트.md [--kind paper|deep]
+
+ERROR는 고쳐야 하는 것, WARN은 확인할 것. ERROR가 하나라도 있으면 종료 코드 1.
+에이전트는 노트를 쓴 뒤 이 검사가 ERROR 없이 끝날 때까지 고친다.
+문장의 질까지 판단하지는 못한다. 형식, 분량, 금지 표현, 빠진 그림만 본다.
+"""
+import re
+from pathlib import Path
+
+BANNED = ["본 논문은", "본 연구는", "획기적", "혁신적", "게임 체인저", "압도적", "주목하자", "주목할 만", "핵심이다",
+          "읽는 법", "골라 쓴다", "해 보자", "살펴보자", "알아보자", "~을 제안한다", "것이 가능하다", "💡"]
+HAEYO = re.compile(r"(?:해요|에요|예요|어요|아요|네요|지요|거든요|는데요|래요|세요)[.!?]?(?:\s|$)")
+PLACEHOLDER = re.compile(r"<[^<>\n]*[가-힣][^<>\n]*>")
+ENGLISH_RUN = re.compile(r"(?:[A-Za-z][A-Za-z'\-]*[,;:]?\s+){14,}[A-Za-z]")
+
+PAPER_SECTIONS = ["한 줄", "요약", "핵심 정리", "데이터셋", "관계", "왜 볼 만한가"]
+PAPER_ROWS = ["문제", "입력 → 출력", "방법", "학습", "평가", "주요 결과", "공개", "한계"]
+SUMMARY_RANGE = (450, 700)
+
+
+def split_front(text):
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end != -1:
+            return text[4:end], text[end + 4:].lstrip("\n")
+    return "", text
+
+
+def props(front):
+    out = {}
+    for line in front.splitlines():
+        m = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
+        if m:
+            out[m.group(1)] = m.group(2).strip().strip('"').strip("'")
+    return out
+
+
+def prose_lines(body):
+    """검사할 줄: 코드 블록과 원문 인용(> [!quote]) 블록, 표 머리 구분선은 뺀다."""
+    out, in_code, in_quote = [], False, False
+    for i, line in enumerate(body.splitlines(), start=1):
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if line.startswith("> [!quote]"):
+            in_quote = True
+            continue
+        if in_quote:
+            if line.startswith(">"):
+                continue
+            in_quote = False
+        out.append((i, line))
+    return out
+
+
+def sections(body):
+    """## 제목 → 본문. 제목의 번호(1.)와 괄호 꼬리는 그대로 둔다."""
+    out, cur = {}, None
+    for line in body.splitlines():
+        m = re.match(r"^##\s+(.+?)\s*$", line)
+        if m:
+            cur = m.group(1)
+            out[cur] = []
+        elif cur is not None:
+            out[cur].append(line)
+    return {k: "\n".join(v).strip() for k, v in out.items()}
+
+
+def detect_kind(text):
+    return "deep" if "> [!abstract]" in text else "paper"
+
+
+def _common(path, body):
+    res = []
+    lines = prose_lines(body)
+    for no, line in lines:
+        for b in BANNED:
+            if b.lstrip("~") in line:
+                res.append(("ERROR", f"{no}행: 금지 표현 '{b}'"))
+        if HAEYO.search(line.replace("|", " ")):
+            res.append(("ERROR", f"{no}행: 해요체 문장. ~다 체로 쓴다"))
+        if PLACEHOLDER.search(line):
+            res.append(("ERROR", f"{no}행: 템플릿 자리표시가 남았다: {PLACEHOLDER.search(line).group(0)[:40]}"))
+        clean = re.sub(r"\[[^\]]*\]\([^)]*\)|`[^`]*`|\$[^$]*\$", " ", line)
+        if ENGLISH_RUN.search(clean):
+            res.append(("WARN", f"{no}행: 긴 영어 문장. 원문을 옮겼다면 다시 쓴다 (인용이면 > [!quote] 블록에)"))
+        if "본문 미확인" in line:
+            res.append(("WARN", f"{no}행: 본문 미확인. `epoche fetch`로 본문을 받아 다시 쓸 수 있는지 본다"))
+    # 그림 파일
+    for no, line in lines:
+        for target in re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", line) + re.findall(r"!\[\[([^\]|#]+)", line):
+            if target.startswith("http"):
+                continue
+            t = target.replace("%20", " ")
+            cands = [path.parent / t] + [p / t for p in path.parents]
+            if not any(c.exists() for c in cands):
+                res.append(("ERROR", f"{no}행: 그림 파일이 없다: {target}"))
+    return res
+
+
+def _paper(fm, body):
+    res = []
+    p = props(fm)
+    hook = p.get("hook", "")
+    if not hook:
+        res.append(("ERROR", "머리말 hook이 비었다"))
+    elif len(hook) > 40:
+        res.append(("WARN", f"hook이 {len(hook)}자다. 25자 안팎으로"))
+    if not p.get("summary_by"):
+        res.append(("ERROR", "머리말 summary_by가 비었다 (ai 또는 me)"))
+    if p.get("status") in ("", "inbox"):
+        res.append(("WARN", "status가 아직 inbox다. 다 채웠으면 read"))
+    secs = sections(body)
+    names = {re.sub(r"^\d+\.\s*", "", k): v for k, v in secs.items()}
+    for s in PAPER_SECTIONS:
+        if s not in names:
+            res.append(("ERROR", f"'## {s}' 절이 없다"))
+        elif not names[s].strip():
+            res.append(("ERROR", f"'## {s}' 절이 비었다"))
+    if "요약" in names:
+        n = len(re.sub(r"\s+", "", names["요약"]))
+        if not SUMMARY_RANGE[0] <= n <= SUMMARY_RANGE[1]:
+            res.append(("ERROR", f"요약이 공백 빼고 {n}자다. {SUMMARY_RANGE[0]}~{SUMMARY_RANGE[1]}자로"))
+    if "핵심 정리" in names:
+        rows = {}
+        for line in names["핵심 정리"].splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 2 and not set(cells[0]) <= set("-: "):
+                rows[cells[0]] = cells[1]
+        for r in PAPER_ROWS:
+            if r not in rows:
+                res.append(("ERROR", f"핵심 정리 표에 '{r}' 행이 없다"))
+            elif not rows[r]:
+                res.append(("ERROR", f"핵심 정리 표의 '{r}' 칸이 비었다"))
+        if rows.get("주요 결과") and not re.search(r"\d", rows["주요 결과"]):
+            res.append(("WARN", "주요 결과에 수치가 없다. 논문 표·본문의 수치를 비교 대상과 함께"))
+    return res
+
+
+def _deep(fm, body):
+    res = []
+    if "> [!abstract] 요약" not in body:
+        res.append(("ERROR", "'> [!abstract] 요약' 블록이 없다"))
+    m = re.search(r"\*\*Key Questions\*\*\s*\n((?:\s*\d+\.\s.*\n?)+)", body)
+    nq = len(re.findall(r"^\s*\d+\.\s", m.group(1), re.M)) if m else 0
+    if nq < 3:
+        res.append(("ERROR", f"Key Questions가 {nq}개다. 3개 이상"))
+    heads = re.findall(r"^##\s+(.+)$", body, re.M)
+    lim = [h for h in heads if "한계" in h]
+    if not lim:
+        res.append(("ERROR", "'한계와 검토 사항' 절이 없다"))
+    if not any("그림 목록" in h for h in heads):
+        res.append(("ERROR", "'부록: 그림 목록' 절이 없다"))
+    if not re.search(r"!\[[^\]]*\]\(|!\[\[", body) and "그림 없음" not in body:
+        res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
+    if lim:
+        secs = sections(body)
+        rows = [l for l in secs.get(lim[0], "").splitlines() if l.startswith("|") and not set(l) <= set("|-: ")]
+        if len(rows) - 1 < 5:
+            res.append(("WARN", f"한계 표가 {max(len(rows) - 1, 0)}행이다. 5~8행"))
+    return res
+
+
+def check(path, kind="auto"):
+    text = Path(path).read_text(encoding="utf-8")
+    fm, body = split_front(text)
+    k = detect_kind(text) if kind == "auto" else kind
+    return _common(Path(path), body) + (_deep(fm, body) if k == "deep" else _paper(fm, body))
+
+
+def report(path, kind="auto"):
+    res = check(path, kind)
+    errs = [m for lvl, m in res if lvl == "ERROR"]
+    for lvl, m in res:
+        print(f"{lvl:5} {m}")
+    print(f"{path}: ERROR {len(errs)}, WARN {len(res) - len(errs)}")
+    return len(errs)

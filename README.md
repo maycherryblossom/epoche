@@ -22,6 +22,7 @@ What to collect is set in one file, `site/config.json`. How the agent should wor
 ## Requirements
 
 - Python 3.11 or later (standard library only)
+- [PyMuPDF](https://pymupdf.readthedocs.io), optional, for cropping figures and thumbnails out of PDFs: `python3 -m pip install pymupdf`
 - A browser
 - Any coding agent that can read files in a folder: Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, and so on
 - Node.js 18 or later, only for running the tests
@@ -54,7 +55,9 @@ git fetch upstream
 git checkout upstream/main -- list/
 ```
 
-Then ask your agent to "fill from the shared list".
+Then ask your agent to "fill from the shared list". Run the same three commands again whenever you want the latest list. The agent only picks up items that are not in your data yet. Items it decided to leave out are recorded in `skipped.json`, so they do not come back.
+
+Thumbnails are not part of the list. The agent makes them on your machine from each paper's first figure with `python3 epoche/epoche.py thumbs`. The image files stay in `site/img/` and are not committed.
 
 ### Collecting your own
 
@@ -92,7 +95,13 @@ Example requests: "Collect today's papers", "Fill the inbox note for 2611.33764"
 cp epoche/epoche.example.toml epoche/epoche.toml   # set your vault path (not tracked by git)
 python3 epoche/epoche.py add 2611.33764            # create an inbox note with metadata
 python3 epoche/epoche.py venue "Paper title"       # check whether a paper was accepted at a venue
+python3 epoche/epoche.py fetch 2611.33764          # save the full text and figures to sources/2611.33764/
+python3 epoche/epoche.py check path/to/note.md     # check a note against the skill rules
 ```
+
+Before writing a note, the agent runs `fetch` and reads the local copy instead of browsing. You get the same input no matter which agent you use, including agents without web access. `fetch` turns the arXiv HTML version into Markdown and, with PyMuPDF installed, crops each figure out of the PDF. The crops are automatic and sometimes miss, so the agent opens each figure and re-crops it with `epoche crop` when needed.
+
+After writing, the agent runs `check` and fixes the note until no errors remain. The checker looks at structure, summary length, banned phrases, and missing figure files. It does not judge whether the writing is good. For that, each note skill includes an `example.md` written to the standard the agent should match.
 
 Each paper note carries relation fields in its frontmatter: `builds_on`, `compares_with`, `related`, and `datasets`. Obsidian's graph view and backlinks show the connections, and Dataview can query them.
 
@@ -128,13 +137,14 @@ list/          shared daily list (facts and links only)
 skills/        instructions for the agent, one folder per task
 AGENTS.md      entry point for agents
 scripts/       arXiv candidates, shared list, collection checks
-epoche/        Obsidian note creation and venue checks
+epoche/        note creation, venue checks, source fetching, note checks
+sources/       local copies of papers fetched for notes (not tracked by git)
 automation/    daily collection script and launchd example
 ```
 
 ## Content guidelines
 
-- Figures, PDFs, and full texts stay in your local vault. They are never committed.
+- Figures, PDFs, and full texts stay in your local vault and in `sources/`. They are never committed.
 - Summaries are written fresh. They do not copy or directly translate abstracts or articles.
 - A venue is named only when it can be confirmed through OpenReview or OpenAlex. Otherwise the paper is listed as arXiv.
 - Only publicly available information goes in.
@@ -143,7 +153,7 @@ automation/    daily collection script and launchd example
 
 ```bash
 node --test site/tests/inbox.test.mjs site/tests/items.test.mjs
-python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py scripts/test_collect_guard.py epoche/test_epoche.py
+python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py scripts/test_collect_guard.py epoche/test_epoche.py epoche/test_source.py epoche/test_check_note.py epoche/test_thumbs.py
 ```
 
 ## License

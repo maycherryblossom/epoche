@@ -43,6 +43,18 @@ class TodoTest(unittest.TestCase):
         todo = sl.todo([old, keep], mine=[], since="2026-11-15")
         self.assertEqual([x["url"] for x in todo], [NEWS["url"]])
 
+    def test_skipped_urls_do_not_come_back(self):
+        listed = [{"url": "a", "d": "2026-12-01"}, {"url": "b", "d": "2026-12-01"}]
+        self.assertEqual(sl.todo(listed, [], skipped={"a"}), [{"url": "b", "d": "2026-12-01"}])
+
+    def test_skip_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td, "skipped.json")
+            sl.add_skipped(f, ["a", "b"], "관심사 밖")
+            sl.add_skipped(f, ["a"], "다시")
+            self.assertEqual(sl.load_skipped(f), {"a", "b"})
+            self.assertEqual(len(json.loads(f.read_text())), 2)
+
     def test_topic_tags_are_not_shared(self):
         self.assertNotIn("tg", sl.strip("papers", PAPER))
 

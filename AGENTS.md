@@ -29,5 +29,6 @@
 - 데이터 파일은 한 줄에 객체 하나, 최신이 위. 고친 뒤 JSON으로 읽히는지 확인한다.
 - 원문을 열어 확인하지 못한 내용은 넣지 않는다. 기억으로 논문·기사를 지어내지 않는다.
 - 피규어, PDF, 원문 전문을 저장소에 넣지 않는다.
+- 논문 노트(`paper-note`, `deep-note`)를 쓸 때는 웹을 직접 읽기 전에 `python3 epoche/epoche.py fetch <arxiv>`로 본문·그림을 `sources/<arxiv>/`에 받고, 쓴 뒤에는 `python3 epoche/epoche.py check <노트>`가 ERROR 없이 끝날 때까지 고친다. 각 skill 폴더의 `example.md`가 기준 노트다.
 - 강제 푸시하지 않는다.
 - Obsidian 볼트의 기존 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고, 되돌릴 수 있게 한다. 새로 만든 파일은 목록으로 알린다.

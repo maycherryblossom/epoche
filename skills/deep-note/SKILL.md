@@ -9,7 +9,9 @@ description: 논문 한 편을 Obsidian 해설 노트(절별 해설, 표, 그림
 
 ## 0. 입력과 출력
 
+- **먼저 [example.md](example.md)를 읽는다.** 실제 노트에서 원문 인용 블록만 뺀 것이다. 절 구성, 표 쓰는 정도, 문체를 이 예시에 맞춘다.
 - 입력: arXiv 번호(또는 PDF), 받은함 노트(`_inbox/<arxiv>.md`)가 있으면 그 머리말
+- 원문 받기: `python3 epoche/epoche.py fetch <arxiv>` → `sources/<arxiv>/`에 본문(`text.md`), 그림(`fig-NN.png`), 그림 목록(`figures.md`), PDF(`paper.pdf`)가 생긴다. 그림과 PDF는 PyMuPDF가 있어야 나온다(`python3 -m pip install pymupdf`). **`text.md`를 끝까지 읽고 쓴다.**
 - 출력: `<papers>/<topic>/NN-<짧은-이름>.md` (`<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`)
   - `NN`은 주제 폴더 안 순번(01부터). 서베이는 `00-survey.md`
   - PDF는 `<papers>/<topic>/pdf/NN-<이름>.pdf`, 그림은 `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
@@ -88,7 +90,8 @@ tags: ["paper"]
 
 - 한국어 평서문(~다 체). 한 문장에 한 가지 내용.
 - 전문 용어는 영어 그대로 쓴다: plan state, input context, controlled comparison, representation collapse, selective decoding, sparse annotation → dense supervision.
-- 말투가 가볍거나 AI가 쓴 티가 나는 표현을 쓰지 않는다: "골라 쓴다", "읽는 법", "주목하자", "핵심이다", "~해 보자".
+- 말투가 가볍거나 AI가 쓴 티가 나는 표현을 쓰지 않는다: "골라 쓴다", "읽는 법", "주목하자", "핵심이다", "~해 보자", "살펴보자". `epoche check`가 이 목록을 검사한다.
+- 문장마다 정보가 하나씩 있어야 한다. "이는 중요한 의미를 가진다", "다양한 실험을 통해" 같은 내용 없는 문장은 지운다.
 - 직접 만든 비유는 쓰지 않는다. 💡 같은 강조 callout도 쓰지 않는다.
 - 논문의 주장과 작성자 해석을 구분한다. 작성자 해석은 문장 끝에 `(노트 작성자 의견)`을 붙인다. 저자의 해석은 "저자들은 …라고 해석한다"로 쓴다.
 - 강조(`**…**`)는 대비가 핵심인 단어에만 쓴다: "실수가 일어난 **뒤에**", "**시점**에서 나온다".
@@ -111,7 +114,15 @@ tags: ["paper"]
 
 - 그림은 해당 내용을 설명하는 문단 바로 뒤에 둔다. 논문 순서가 아니라 노트 흐름 순서다.
 - 캡션은 원문 캡션 번역이 아니라 그림을 읽는 데 필요한 내용을 다시 쓴 것이다.
-- 그림 파일은 PDF에서 잘라 webp로 저장한다(배율 3 정도면 읽기 좋다). 그림은 내 볼트에만 두고 공개 저장소에 올리지 않는다.
+- 그림은 `epoche fetch`가 잘라 둔 `sources/<arxiv>/fig-NN.png`를 쓴다. 노트에 넣을 그림을 `figures/NN-<이름>/`으로 복사한다(webp로 바꿀 수 있으면 바꾼다).
+- **복사하기 전에 그림 파일을 하나씩 열어 본다.** 잘린 위치는 자동으로 정한 것이라 틀릴 수 있다(패널 하나만 잘림, 위 표가 같이 잘림). 틀렸으면 `figures.md`의 쪽 번호로 쪽 전체를 본 뒤 다시 자른다.
+  ```bash
+  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # 쪽 전체 보기
+  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (0~1 비율)
+  ```
+- 그림을 볼 수 없는 에이전트는 `figures.md`의 원문 캡션으로 내용을 확인하고, 보고에 "그림 자르기 미확인"을 적는다.
+- 그림이 받아지지 않았으면(PyMuPDF 없음, HTML에 그림 없음) 그림 자리를 지어내지 않는다. 그림 목록만 쓰고 보고에 적는다.
+- 그림은 내 볼트에만 두고 공개 저장소에 올리지 않는다.
 - 부록 "그림 목록"에는 본문에 넣지 않은 그림까지 전부 `| Fig. N (p. N) | 주요 내용 |`으로 적는다.
 
 ## 6. 원문 블록
@@ -164,12 +175,13 @@ tags: ["paper"]
 
 ## 11. 쓰기 순서
 
-1. PDF를 받아 `pdf/`에 넣고, 머리말과 머리 부분(제목~Key Questions)을 쓴다.
+1. `epoche fetch`로 원문을 받는다. `paper.pdf`를 `pdf/NN-<이름>.pdf`로 복사하고, `text.md`를 끝까지 읽는다. 머리말과 머리 부분(제목~Key Questions)을 쓴다.
 2. 절별 해설을 쓴다. 표와 그림 위치를 정한다.
-3. 그림을 잘라 넣는다.
+3. 그림을 확인하고(5장) 넣는다.
 4. 원문 블록을 넣고, 인용 문장이 PDF에 실제로 있는지 다시 확인한다.
 5. 한계, 다른 노트와의 관계, 관련 개념 출처, 그림 목록을 쓴다.
-6. 받은함 노트의 `status`·`deep`을 갱신하고, `link-notes` skill의 "함께 고치기"를 따른다.
+6. `python3 epoche/epoche.py check <노트>`가 ERROR 없이 끝날 때까지 고친다.
+7. 받은함 노트의 `status`·`deep`을 갱신하고, `link-notes` skill의 "함께 고치기"를 따른다.
 
 ## 12. 하지 않는 것
 
