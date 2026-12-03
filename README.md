@@ -95,7 +95,7 @@ automation/  매일 실행 예시
 
 ```bash
 node --test site/tests/inbox.test.mjs site/tests/items.test.mjs
-python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py epoche/test_epoche.py
+python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py scripts/test_collect_guard.py epoche/test_epoche.py
 ```
 
 ## 라이선스

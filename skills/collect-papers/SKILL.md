@@ -42,6 +42,8 @@ python3 scripts/paper_candidates.py --out /tmp/paper-candidates.json
 
 ## 3. 학회 확인 (스크립트)
 
+> 자동 실행(`automation/collect.sh`)에서는 에이전트가 명령을 실행하지 않는다. 후보는 스크립트가 미리 뽑아 주고, `v`는 `"arXiv"`로 두면 스크립트가 새 논문의 학회를 확인해 고친다. 아래는 사람이 직접 돌릴 때의 방법이다.
+
 ```bash
 python3 epoche/epoche.py venue "정식 영문 제목" "다른 제목" …
 ```
