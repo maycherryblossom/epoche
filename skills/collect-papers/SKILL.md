@@ -85,7 +85,7 @@ python3 epoche/epoche.py venue "정식 영문 제목" "다른 제목" …
    ```bash
    python3 -c "import json;L=json.load(open('site/data/papers-etc.json'));u=[d['url'] for d in L];assert len(u)==len(set(u));print(len(L))"
    ```
-3. 커밋 메시지: `papers: 새 논문 N건 (YYYY-MM-DD)`. 이 파일 말고는 건드리지 않는다.
+3. 커밋 메시지: `papers: 새 논문 N건 (YYYY-MM-DD)`. 이 파일 말고는 건드리지 않는다. 자동 실행(`automation/collect.sh`)에서는 커밋·푸시를 스크립트가 하니 하지 않는다.
 
 ## 6. 하지 않는 것
 

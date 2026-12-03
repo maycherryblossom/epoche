@@ -63,7 +63,7 @@ description: 오늘의 뉴스·사용기를 모아 site/feed.json과 site/social
    ```bash
    python3 -c "import json;[json.load(open(f)) for f in ['site/feed.json','site/social.json']];print('ok')"
    ```
-3. 커밋 메시지: `피드 업데이트 YYYY-MM-DD`. 두 파일 말고는 건드리지 않는다.
+3. 커밋 메시지: `피드 업데이트 YYYY-MM-DD`. 두 파일 말고는 건드리지 않는다. 자동 실행(`automation/collect.sh`)에서는 커밋·푸시를 스크립트가 하니 하지 않는다.
 4. 작업 보고: 파일별로 넣은 제목, 열리지 않은 사이트, 확인 못 해 뺀 후보.
 
 ## 5. 하지 않는 것
