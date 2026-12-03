@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""논문 후보 찾기 (표준 라이브러리만). 고르기·요약은 AI가 prompts/collect-papers.md대로 한다.
+"""논문 후보 찾기 (표준 라이브러리만). 고르기·요약은 AI가 skills/collect-papers/SKILL.md대로 한다.
 
   python3 scripts/paper_candidates.py                 # 최근 N일, 설정의 검색어 + 기준 논문
   python3 scripts/paper_candidates.py --days 400      # 지난 논문까지 한 번 훑기(백필)

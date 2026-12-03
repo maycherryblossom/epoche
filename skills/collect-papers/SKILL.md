@@ -1,3 +1,8 @@
+---
+name: collect-papers
+description: 오늘의 새 논문을 찾아 site/data/papers-etc.json에 넣을 때 쓴다. scripts/paper_candidates.py로 후보를 모으고, site/config.json의 주제·검색어·기준 논문으로 고른다.
+---
+
 # 논문 수집 (collect-papers)
 
 매일(또는 주 1회) 새 논문을 찾아 사이트의 `site/data/papers-etc.json`에 넣는 규칙이다. 어떤 AI 에이전트가 해도 같은 결과가 나오게 쓴다. **무엇에 관심 있는지는 이 파일이 아니라 `site/config.json`에 있다.** 관심사가 바뀌면 설정만 고친다.
@@ -71,7 +76,7 @@ python3 epoche/epoche.py venue "정식 영문 제목" "다른 제목" …
 - `ag`: 사용자를 대신해 스스로 계획하고 행동하는 에이전트를 다루면 `true`.
 - `tg`, `img`, `f`, `w`, `h`는 쓰지 않는다. 주제 태그는 사이트가 `topics` 핵심어로 붙이고, 피규어는 각자 로컬에서 `epoche add`로 받는다.
 
-`hook`과 `s`는 **`prompts/write-summary.md`의 논문 규칙대로** 쓴다(기존 한계 → 방법 → 실험 설정 → 결과 → 단서, ~다 체, 초록 옮기지 않기, 수치는 비교 대상과 함께). 내기 전 그 파일 4장의 확인 목록을 한 번 거친다.
+`hook`과 `s`는 **`skills/write-summary/SKILL.md`의 논문 규칙대로** 쓴다(기존 한계 → 방법 → 실험 설정 → 결과 → 단서, ~다 체, 초록 옮기지 않기, 수치는 비교 대상과 함께). 내기 전 그 파일 4장의 확인 목록을 한 번 거친다.
 
 ## 5. 저장과 확인
 

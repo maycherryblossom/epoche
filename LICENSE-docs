@@ -1,5 +1,5 @@
 Documentation, prompts and example summaries in this repository
-(prompts/, README.md, AGENTS.md, and the written summaries in site/data/*.json,
+(skills/, README.md, AGENTS.md, and the written summaries in site/data/*.json,
 site/feed.json, site/social.json) are licensed under the
 Creative Commons Attribution 4.0 International License (CC BY 4.0).
 

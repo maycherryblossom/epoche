@@ -1,3 +1,8 @@
+---
+name: collect-news
+description: 오늘의 뉴스·사용기를 모아 site/feed.json과 site/social.json에 넣을 때 쓴다. 관심사는 site/config.json의 collect.news에서 읽는다.
+---
+
 # 뉴스·사용기 수집 (collect-news)
 
 매일 새 뉴스와 사용기를 찾아 `site/feed.json`(뉴스)과 `site/social.json`(사용기)에 넣는 규칙이다. 어떤 AI 에이전트가 해도 같은 결과가 나오게 쓴다. **무엇에 관심 있는지는 이 파일이 아니라 `site/config.json`에 있다.** 관심사가 바뀌면 설정만 고친다.
@@ -49,7 +54,7 @@
 - `d`: 실제 사건·게시 날짜.
 - `ag`: 사용자를 대신해 스스로 계획하고 행동하는 AI를 다루면 `true`.
 - `tg`, `img`는 쓰지 않는다(주제 태그는 사이트가 `topics` 핵심어로 붙인다).
-- `title`과 `pts`는 **`prompts/write-summary.md`의 뉴스·사용기 규칙대로** 쓴다. 원문 문장을 옮기지 않는다. 내기 전 그 파일 4장의 확인 목록을 거친다.
+- `title`과 `pts`는 **`skills/write-summary/SKILL.md`의 뉴스·사용기 규칙대로** 쓴다. 원문 문장을 옮기지 않는다. 내기 전 그 파일 4장의 확인 목록을 거친다.
 
 ## 4. 저장과 확인
 

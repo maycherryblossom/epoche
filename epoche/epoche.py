@@ -7,7 +7,7 @@
   python3 epoche/epoche.py venue "논문 제목"   # 노트 없이 학회만 확인
 
 결정적인 일(메타데이터, 라이선스, 학회 확인, 피규어 저장, 노트 만들기)만 한다.
-한 줄 훅·요약·테마는 AI 에이전트가 prompts/ 규칙대로 노트에 채운다.
+한 줄 훅·요약·테마는 AI 에이전트가 skills/ 규칙대로 노트에 채운다.
 
 필요한 네트워크 호스트: arxiv.org, api2.openreview.net, api.openalex.org
 """
@@ -274,6 +274,38 @@ def verify_venue(title):
 
 
 # ---------- commands ----------
+def note_props(aid, m, v, fig, topic, themes, status, today):
+    """노트 머리말. 관계 필드는 skills/link-notes/SKILL.md 참고."""
+    return {
+        "type": "paper",
+        "arxiv": aid,
+        "title": m["title"],
+        "authors": m["authors"],
+        "published": m["published"],
+        "venue": v["venue"] if v else "arXiv",
+        "venue_verified": bool(v),
+        "venue_source": v["source"] if v else "",
+        "venue_claimed": m["comments"],
+        "license": m["license"],
+        "url": f"https://arxiv.org/abs/{aid}",
+        "figure": fig or "",
+        "topic": topic or "",
+        "themes": [t.strip() for t in (themes or "").split(",") if t.strip()],
+        "agentic": False,
+        "status": status,
+        "rating": None,
+        "deep": "",
+        "added": today,
+        "hook": "",
+        "summary_by": "",
+        "builds_on": [],
+        "compares_with": [],
+        "related": [],
+        "datasets": [],
+        "tags": ["paper"],
+    }
+
+
 def cmd_add(args, cfg):
     vault = cfg["_vault"]
     folder = vault / cfg.get("papers_folder", "papers")
@@ -292,30 +324,7 @@ def cmd_add(args, cfg):
         if cfg.get("figures", True) and not args.no_figure:
             f = fetch_figure(aid, m["version"], vault / cfg.get("figures_folder", "figs"))
             fig = f.relative_to(vault).as_posix() if f else None
-        props = {
-            "type": "paper",
-            "arxiv": aid,
-            "title": m["title"],
-            "authors": m["authors"],
-            "published": m["published"],
-            "venue": v["venue"] if v else "arXiv",
-            "venue_verified": bool(v),
-            "venue_source": v["source"] if v else "",
-            "venue_claimed": m["comments"],
-            "license": m["license"],
-            "url": f"https://arxiv.org/abs/{aid}",
-            "figure": fig or "",
-            "topic": args.topic or "",
-            "themes": [t.strip() for t in (args.themes or "").split(",") if t.strip()],
-            "agentic": False,
-            "status": args.status,
-            "rating": None,
-            "deep": "",
-            "added": today,
-            "hook": "",
-            "summary_by": "",
-            "tags": ["paper"],
-        }
+        props = note_props(aid, m, v, fig, topic=args.topic, themes=args.themes, status=args.status, today=today)
         fields = {
             "title": m["title"],
             "figure_embed": f"![[{fig}]]" if fig else "",
@@ -363,7 +372,7 @@ def main():
     a = sub.add_parser("add", help="arXiv 논문을 노트로 추가")
     a.add_argument("items", nargs="+", help="arXiv 번호나 링크")
     a.add_argument("--themes", help="쉼표로 구분한 테마 ID (예: T2,T8)")
-    a.add_argument("--topic", help="주제 폴더 이름 (예: Proactive Video Assistant)")
+    a.add_argument("--topic", help="주제 폴더 이름 (예: World Models)")
     a.add_argument("--status", default="inbox")
     a.add_argument("--no-figure", action="store_true")
     a.add_argument("--force", action="store_true", help="이미 있는 노트를 덮어쓰기")

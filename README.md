@@ -4,7 +4,8 @@
 
 - **관심사는 설정 한 파일**(`site/config.json`)에만 있어요. 코드와 프롬프트는 고치지 않아도 돼요.
 - **결정적인 일은 스크립트**가 해요: arXiv 후보 모으기, 학회 채택 확인, Obsidian 노트 만들기.
-- **판단과 글쓰기는 AI**가 해요: 고르기, 요약 쓰기. 규칙은 `prompts/`에 있어요.
+- **판단과 글쓰기는 AI**가 해요: 고르기, 요약, 논문·데이터셋 노트, 노트 사이 관계. 규칙은 `skills/`에 있어요.
+- **에이전트를 가리지 않아요.** 규칙은 [Agent Skills](https://agentskills.io) 형식(`skills/<이름>/SKILL.md`) 한 벌이고, Claude Code·Codex·Gemini CLI·Cursor·Copilot 모두 `AGENTS.md`(또는 `CLAUDE.md`, `GEMINI.md`)에서 같은 표를 보고 같은 파일을 읽어요.
 - 의존성 없음: Python 3.11+ 표준 라이브러리, 브라우저, (선택) Node 18+로 테스트.
 
 > 이 저장소의 예시 설정과 데이터는 한 사람의 관심사(먼저 말하는 영상 비서, world model, 에이전트, 스마트 안경 등)예요. 내 것으로 바꿔 쓰세요.
@@ -15,11 +16,17 @@
 site/                 화면 (정적 HTML, 데이터는 JSON에서 읽음)
   config.json         ← 내 관심사: 탭, 주제와 핵심어, 수집 검색어·기준 논문·출처, Obsidian 볼트
   data/papers-etc.json, feed.json, social.json   예시 데이터 몇 건
-prompts/
-  collect-news.md     매일 뉴스·사용기 수집 규칙
-  collect-papers.md   매일 논문 수집 규칙
-  write-summary.md    요약 쓰기 규칙 (모든 수집이 따름)
-  deep-note.md        논문 한 편을 Obsidian 해설 노트로 쓰는 규칙
+skills/               AI 작업 규칙 (Agent Skills 형식, 에이전트 공용)
+  collect-news/       매일 뉴스·사용기 수집
+  collect-papers/     매일 논문 수집
+  write-summary/      짧은 요약 쓰기 (모든 글이 따름)
+  paper-note/         받은함 논문 노트를 정리 노트로 채우기
+  deep-note/          논문 한 편 깊게 읽기 노트
+  dataset-note/       데이터셋 노트·목록·비교
+  topic-survey/       주제 서베이: 분류, 읽을 순서, 비교, 제품
+  link-notes/         노트 사이 관계 필드, 함께 고치기, 점검
+AGENTS.md             에이전트 공용 안내 (CLAUDE.md, GEMINI.md는 이 파일을 불러옴)
+.claude/skills, .agents/skills   → skills/ 링크 (skill을 자동으로 찾는 에이전트용)
 scripts/paper_candidates.py   arXiv 검색 + 기준 논문 인용·추천 따라가기 → 후보 JSON
 epoche/epoche.py      Obsidian 논문 노트 만들기, 학회 채택 확인
 automation/           매일 자동 실행 예시 (셸 스크립트, macOS launchd)
@@ -40,8 +47,8 @@ python3 -m http.server -d site 8000      # http://localhost:8000 에서 예시 �
    - `inbox`: 내 Obsidian 볼트 이름과 받은함 폴더
 2. 예시 데이터(`site/data/papers-etc.json`, `site/feed.json`, `site/social.json`)를 `[]`로 비워요.
 3. AI 에이전트에게 이렇게 말해요:
-   - "`prompts/collect-news.md`대로 오늘 뉴스·사용기 모아 줘"
-   - "`prompts/collect-papers.md`대로 오늘 논문 모아 줘"
+   - "오늘 뉴스·사용기 모아 줘" (skill을 못 찾는 에이전트면 "`skills/collect-news/SKILL.md`대로")
+   - "오늘 논문 모아 줘"
 
 처음 기준 논문을 넣었으면 `python3 scripts/paper_candidates.py --days 400 --out /tmp/c.json`으로 한 번 넓게 훑어요.
 
@@ -54,7 +61,17 @@ python3 -m http.server -d site 8000      # http://localhost:8000 에서 예시 �
   python3 epoche/epoche.py add 2611.33764
   python3 epoche/epoche.py venue "논문 제목"
   ```
-- 논문 한 편을 깊이 읽을 때는 "`prompts/deep-note.md`대로 2611.33764 해설 노트 써 줘".
+- 받은 노트를 채울 때는 "받은함 2611.33764 노트 정리해 줘"(`paper-note`). 데이터셋 노트와 서베이, 관계된 노트까지 함께 고쳐요(`dataset-note`, `topic-survey`, `link-notes`). 기존 노트는 바꿀 내용을 먼저 보여 줘요.
+- 논문 한 편을 깊이 읽을 때는 "2611.33764 깊게 읽기 노트 써 줘"(`deep-note`).
+
+### 노트가 쌓이면
+
+| 노트 | 하는 일 |
+|---|---|
+| 정리 노트 (`paper-note`) | 문제·방법·평가·결과·한계 표, 데이터셋, 관계 |
+| 데이터셋 노트 (`dataset-note`) | 데이터셋 하나에 노트 하나, "이 데이터셋을 쓴 노트" 표, 전체 목록 |
+| 서베이 (`topic-survey`) | 주제마다 `00-survey.md`: 분류, 읽을 순서와 상태, 비교 |
+| 관계 (`link-notes`) | 머리말 `builds_on`·`compares_with`·`related`·`datasets` → Obsidian 그래프·백링크·Dataview로 따라가기 |
 
 ## 매일 자동으로
 
@@ -62,7 +79,7 @@ python3 -m http.server -d site 8000      # http://localhost:8000 에서 예시 �
 
 ```bash
 git clone <내 저장소> ~/radar-collector
-REPO=~/radar-collector bash automation/collect.sh
+REPO=~/radar-collector AGENT=claude bash automation/collect.sh   # codex, gemini도 가능
 ```
 
 - macOS: `automation/launchd.example.plist`의 주석대로.
@@ -80,11 +97,11 @@ REPO=~/radar-collector bash automation/collect.sh
 
 ```bash
 node --test site/tests/inbox.test.mjs site/tests/items.test.mjs
-python3 -m unittest scripts/test_paper_candidates.py
+python3 -m unittest scripts/test_paper_candidates.py epoche/test_epoche.py
 ```
 
 ## 라이선스
 
 - 코드(`site/*.js`, `site/*.html`, `site/*.css`, `scripts/`, `epoche/`, `automation/`): MIT, [LICENSE](LICENSE)
-- 문서·프롬프트(`prompts/`, `README.md`, `AGENTS.md`)와 예시 데이터의 요약 글: CC BY 4.0, [LICENSE-docs](LICENSE-docs)
+- 문서·skill(`skills/`, `README.md`, `AGENTS.md`)와 예시 데이터의 요약 글: CC BY 4.0, [LICENSE-docs](LICENSE-docs)
 - 예시 데이터가 가리키는 논문·기사 자체의 권리는 각 원저자에게 있어요.

@@ -1,13 +1,18 @@
+---
+name: deep-note
+description: 논문 한 편을 Obsidian 해설 노트(절별 해설, 표, 그림, 원문 인용, 한계, 다른 노트와의 관계)로 깊게 쓸 때 쓴다.
+---
+
 # 깊게 읽기 노트 스타일 가이드 (deep-note)
 
-`status: deep`으로 바꾼 논문을 자세한 해설 노트로 쓸 때 따르는 규칙이다. 기준 노트는 `Paper/Proactive Mistake Prevention/01-trafa.md`와 `Paper/Proactive Video Assistant/01-plan-watch-recover.md`다. 형식이 바뀌면 이 파일만 고친다.
+`status: deep`으로 바꾼 논문을 자세한 해설 노트로 쓸 때 따르는 규칙이다. 한 화면 반 정도의 정리면 충분하면 `paper-note`를 쓴다. 내 볼트에 기준 노트가 생기면 그 경로를 여기에 적어 두고, 형식이 바뀌면 이 파일만 고친다.
 
 ## 0. 입력과 출력
 
 - 입력: arXiv 번호(또는 PDF), 받은함 노트(`_inbox/<arxiv>.md`)가 있으면 그 머리말
-- 출력: `Paper/<topic>/NN-<짧은-이름>.md`
+- 출력: `<papers>/<topic>/NN-<짧은-이름>.md` (`<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`)
   - `NN`은 주제 폴더 안 순번(01부터). 서베이는 `00-survey.md`
-  - PDF는 `Paper/<topic>/pdf/NN-<이름>.pdf`, 그림은 `Paper/<topic>/figures/NN-<이름>/fig-NN.webp`
+  - PDF는 `<papers>/<topic>/pdf/NN-<이름>.pdf`, 그림은 `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
   - PDF 파일 이름은 볼트 안에서 하나뿐이어야 한다(원문 링크가 파일 이름으로 PDF를 찾는다)
 - 받은함 노트가 있으면 그 노트의 `deep:`에 `[[NN-이름]]`을 넣고 `status`를 `deep`으로 둔다. 다 쓰면 둘 다 `done`
 
@@ -29,6 +34,10 @@ license: "CC BY 4.0"
 url: "https://arxiv.org/abs/2605.24526"
 topic: "주제 폴더 이름"
 themes: []
+builds_on: []            # 관계 필드: link-notes skill 참고
+compares_with: []
+related: []
+datasets: []
 status: "done"
 rating:
 tags: ["paper"]
@@ -95,7 +104,7 @@ tags: ["paper"]
 ## 5. 그림
 
 ```markdown
-![Fig. 3 · TRAFA 구조](figures/01-trafa/fig-03.webp)
+![Fig. 3 · 전체 구조](figures/01-abc/fig-03.webp)
 
 *Fig. 3 · 그림이 보여 주는 흐름을 한두 문장으로. (A)(B) 패널은 차례로 설명. [원문 p. 4](https://arxiv.org/pdf/<id>v<n>#page=4)*
 ```
@@ -110,10 +119,10 @@ tags: ["paper"]
 해설 문단마다, 근거가 되는 원문 문장을 접힌 인용 블록으로 단다.
 
 ```markdown
-> [!quote]- 원문 [[01-trafa.pdf#page=4&selection=159,0,163,44|§3.2 · p.4]]
+> [!quote]- 원문 [[01-abc.pdf#page=4|§3.2 · p.4]]
 > We formulate this as a conditional motion forecasting problem: …
 >
-> 두 번째 인용 문장 … [[01-trafa.pdf#page=5&selection=2,0,5,32|↗ §3.3 · p.5]]
+> 두 번째 인용 문장 … [[01-abc.pdf#page=5|↗ §3.3 · p.5]]
 ```
 
 - PDF 안 위치(`selection=`)를 계산해 주는 도구가 있으면 그것으로 넣는다. 없으면 `#page=N` 링크만 달아도 된다. 어느 쪽이든 원문 문장은 PDF에서 그대로 가져오고 지어내지 않는다.
@@ -140,7 +149,8 @@ tags: ["paper"]
 
 ### 다른 노트와의 관계
 
-- 같은 볼트의 다른 논문 노트와 비교한다. 상대 경로 링크를 쓴다: `[PWR](../Proactive%20Video%20Assistant/01-plan-watch-recover.md)`.
+- 머리말 관계 필드(`builds_on`, `compares_with`, `related`)에 넣은 노트마다 여기에 한 줄씩 설명한다. 필드의 뜻은 `link-notes` skill을 따른다.
+- 같은 볼트의 다른 논문 노트와 비교한다. 상대 경로 링크를 쓴다: `[XYZ](../Other%20Topic/02-xyz.md)`.
 - 무엇이 같고 다른지(시간 해상도, 예측 대상, 개입 시점)를 쓰고, 결합 가능성은 `(노트 작성자 의견)`으로 표시한다.
 
 ## 9. 관련 개념의 출처
@@ -149,7 +159,7 @@ tags: ["paper"]
 
 ## 10. 데이터셋 링크
 
-- 논문이 쓰거나 만든 데이터셋은 `Paper/Datasets/<이름>.md` 노트로 링크한다. 노트가 없으면 새로 만들고, `[[데이터셋 목록]]`에 한 줄 추가한다.
+- 논문이 쓰거나 만든 데이터셋은 `dataset-note` skill대로 데이터셋 노트로 링크하고 목록을 갱신한다. 머리말 `datasets`에도 넣는다.
 - 자체 수집 데이터는 링크 대신 규모와 공개 여부를 적는다: `데이터: 자체 수집(… 324개, 공개 여부 미기재)`.
 
 ## 11. 쓰기 순서
@@ -159,7 +169,7 @@ tags: ["paper"]
 3. 그림을 잘라 넣는다.
 4. 원문 블록을 넣고, 인용 문장이 PDF에 실제로 있는지 다시 확인한다.
 5. 한계, 다른 노트와의 관계, 관련 개념 출처, 그림 목록을 쓴다.
-6. 받은함 노트의 `status`·`deep`을 갱신한다.
+6. 받은함 노트의 `status`·`deep`을 갱신하고, `link-notes` skill의 "함께 고치기"를 따른다.
 
 ## 12. 하지 않는 것
 
