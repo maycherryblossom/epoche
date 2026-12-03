@@ -93,6 +93,13 @@ def _to_jpg(data, out):
     return None  # 변환 도구가 없으면 만들지 않는다
 
 
+def html_img_url(aid, page, src):
+    """arXiv HTML의 그림 src → 절대 URL. <base>가 없으면 페이지 주소(/html/<id>) 기준으로 푼다."""
+    from urllib.parse import urljoin
+    base = re.search(r'<base href="([^"]+)"', page)
+    return urljoin(base.group(1) if base else f"https://arxiv.org/html/{aid}", src)
+
+
 def make_thumb(aid, out, get, source):
     """논문 Figure 1을 out(jpg)으로. get = epoche.get, source = epoche/source.py 모듈."""
     data = None
@@ -110,14 +117,9 @@ def make_thumb(aid, out, get, source):
             page = ""
         if "ltx_document" in page:
             _, figs = source.html_to_markdown(page)
-            base = re.search(r'<base href="([^"]+)"', page)
             for f in figs:
                 if f["img"]:
-                    src = f["img"]
-                    url = src if src.startswith("http") else (base.group(1) if base else f"https://arxiv.org/html/{aid}/") + src.lstrip("./")
-                    if url.startswith("/"):
-                        url = "https://arxiv.org" + url
-                    data = get(url, binary=True)
+                    data = get(html_img_url(aid, page, f["img"]), binary=True)
                     break
     time.sleep(1)
     return _to_jpg(data, out) if data else None

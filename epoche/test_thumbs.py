@@ -7,6 +7,14 @@ _spec.loader.exec_module(th)
 
 
 class ThumbsTest(unittest.TestCase):
+    def test_html_image_url_relative_to_html_dir(self):
+        # arXiv HTML has no <base>; src is "<id>v2/figures/x.png" relative to /html/
+        self.assertEqual(th.html_img_url("2512.10942", "", "2512.10942v2/figures/a.png"),
+                         "https://arxiv.org/html/2512.10942v2/figures/a.png")
+        self.assertEqual(th.html_img_url("2512.10942", "", "/static/x.png"), "https://arxiv.org/static/x.png")
+        self.assertEqual(th.html_img_url("2512.10942", '<base href="https://arxiv.org/html/2512.10942v1/">', "x1.png"),
+                         "https://arxiv.org/html/2512.10942v1/x1.png")
+
     def test_only_arxiv_items_without_thumbnail_are_filled(self):
         items = [
             {"url": "https://arxiv.org/abs/2612.01152", "t": "A"},
