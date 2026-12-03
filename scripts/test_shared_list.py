@@ -55,6 +55,22 @@ class TodoTest(unittest.TestCase):
             self.assertEqual(sl.load_skipped(f), {"a", "b"})
             self.assertEqual(len(json.loads(f.read_text())), 2)
 
+    def test_venue_papers_and_startups_are_shared(self):
+        startup = {"th": "A", "id": "s0", "nm": "Origami", "tp": "Physical AI", "hook": "훅", "s": "요약", "t": "Origami",
+                   "au": "YC W26", "d": "2026-01", "v": "W26 배치", "url": "https://yc.com/o", "img": False, "ag": False, "o": 3}
+        with tempfile.TemporaryDirectory() as td:
+            site = Path(td, "site")
+            (site / "data").mkdir(parents=True)
+            (site / "data/papers-tap.json").write_text(json.dumps([PAPER]))
+            (site / "data/startups.json").write_text(json.dumps([startup]))
+            sl.export(site, Path(td, "list"))
+            tap = json.loads(Path(td, "list/papers-tap.json").read_text())
+            st = json.loads(Path(td, "list/startups.json").read_text())
+            self.assertEqual(set(tap[0]), {"d", "th", "t", "au", "v", "url", "ag"})
+            self.assertEqual(st, [{"d": "2026-01", "th": "A", "nm": "Origami", "tp": "Physical AI", "t": "Origami",
+                                   "au": "YC W26", "v": "W26 배치", "url": "https://yc.com/o", "ag": False}])
+            self.assertFalse(Path(td, "list/papers-chi.json").exists())  # 내 사이트에 없는 목록은 만들지 않는다
+
     def test_topic_tags_are_not_shared(self):
         self.assertNotIn("tg", sl.strip("papers", PAPER))
 

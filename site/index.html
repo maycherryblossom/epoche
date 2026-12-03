@@ -79,7 +79,7 @@ details.more>summary:active .sm{opacity:.6}
 .more li{margin:4px 0}
 .ft{margin:8px 0 4px;font-size:13px;line-height:1.6;color:var(--mut)}
 .ft a{color:var(--ink);font-weight:600;text-underline-offset:3px}
-.ft .ot{display:block;color:var(--sub);font-style:italic}
+.pt{margin:2px 0 0;color:var(--sub);font-size:13.5px;line-height:1.45;letter-spacing:-.005em}
 .ft .keep{display:inline-block;margin-top:6px;border:1px solid var(--line);border-radius:3px;padding:3px 10px;text-decoration:none;font-weight:600}
 .morebtn{display:block;width:100%;margin:24px 0 0;height:44px;border:1px solid var(--line);border-radius:3px;background:var(--paper);cursor:pointer;font-size:15px;font-weight:600}
 .morebtn em{font-style:normal;font-weight:400;color:var(--faint);margin-left:6px}
@@ -182,8 +182,8 @@ const row=d=>{const t=tabOf(d);const mix=V.key==='all';const st=`style="--c:var(
 <details class="more"><summary><p class="sm">${esc(d.s)}</p></summary><p class="full">${esc(d.s)}</p><p class="ft">${esc(d.au)} · ${esc(d.d)} · 주제 ${tagline(d)}<br>${A(d.url,'출처 보기')}</p></details></article>`}
  const th=d.img&&d.f?A(d.url,`<img loading="lazy" decoding="async" src="img/${esc(d.f)}.jpg" alt="" width="${d.w||640}" height="${d.h||400}" onerror="this.closest('.th').remove()">`,'th'):'';
  return `<article class="it" ${st}>${th}${meta(d,[`<span class="ty">${esc(venOf(d))}</span>`,S(catOf(d)),d.d?`<span class="dt">${esc(d.d)}</span>`:''])}
-<h3>${A(d.url,esc(d.hook||d.t))}</h3>
-<details class="more"><summary><p class="sm">${esc(d.s)}</p></summary><p class="full">${esc(d.s)}</p><p class="ft"><span class="ot">${esc(d.t)}</span>${esc(d.au)} · ${esc(d.v)} · 주제 ${tagline(d)}<br>${A(d.url,'논문 원문')}<br><a class="keep" href="${esc(Inbox.inboxURL(d,TODAY))}">Obsidian에 담기</a></p></details></article>`};
+<h3>${A(d.url,esc(d.hook||d.t))}</h3>${d.hook&&d.t?`<p class="pt">${esc(d.t)}</p>`:''}
+<details class="more"><summary><p class="sm">${esc(d.s)}</p></summary><p class="full">${esc(d.s)}</p><p class="ft">${esc(d.au)} · ${esc(d.v)} · 주제 ${tagline(d)}<br>${A(d.url,'논문 원문')}<br><a class="keep" href="${esc(Inbox.inboxURL(d,TODAY))}">Obsidian에 담기</a></p></details></article>`};
 
 /* list */
 const dayGroups=()=>V.key==='all'||V.items.every(d=>tabOf(d).kind==='feed');
@@ -195,7 +195,7 @@ const filtered=()=>{const ql=q.trim().toLowerCase();const ORDER=TOPICS.map(t=>t.
  const byOld=(a,b)=>(isDay(String(a.d).slice(0,10))?0:1)-(isDay(String(b.d).slice(0,10))?0:1)||String(a.d||'').localeCompare(String(b.d||''))||a.o-b.o;
  const gi=d=>{const i=GO.indexOf(grpOf(d));return i<0?999:i};
  const cmp=sort==='old'?byOld:sort==='topic'?(a,b)=>ORDER.indexOf(a._tg[0])-ORDER.indexOf(b._tg[0])||byD(a,b):sort==='cat'?(a,b)=>gi(a)-gi(b)||byD(a,b):byD;
- return V.items.filter(d=>match(d)&&(!ql||txt(d).includes(ql))).sort(cmp)};
+ return V.items.filter(d=>match(d)&&(!ql||Items.matchQuery(txt(d),ql))).sort(cmp)};
 const draw=()=>{const list=filtered();let h='',last='';
  list.slice(0,lim).forEach(d=>{const k=keyOf(d);if(k!==last){h+=`<h2 class="dh">${esc(k)}</h2>`;last=k}h+=row(d)});
  if(!list.length)h=`<p class="empty">${V.items.length?'맞는 항목이 없어요.':'불러온 항목이 없어요.'}</p>`;
@@ -221,7 +221,7 @@ const show=key=>{V=VIEWS.find(v=>v.key===key)||VIEWS[0];cur='all';chip='all';lim
  const c_=$('tabs').querySelector('[aria-current]');if(c_)c_.scrollIntoView({block:'nearest',inline:'center'});
  const chips=chipList();
  $('chips').innerHTML=chips.length>1?`<button type="button" class="chip" data-c="all" aria-pressed="true">전체<em>${V.items.length}</em></button>`+chips.map(([k,name,n])=>`<button type="button" class="chip" data-c="${esc(k)}" aria-pressed="false">${esc(name)}<em>${n}</em></button>`).join(''):'';
- $('q').placeholder='검색: '+(chips.length?chips.slice(0,3).map(c=>c[1]).join(', ')+'…':'제목, 내용');
+ $('q').placeholder='검색: 논문 제목, 저자, 내용';
  const days=V.items.map(d=>d.d).filter(isDay).sort();const latest=days[days.length-1];const nNew=V.items.filter(isNew).length;
  $('status').innerHTML=`<span class="sdate">${$('date').textContent} · </span>`+(latest?`${relDay(latest)?relDay(latest)+' ':''}${fmtDay(latest).replace(/ \S+요일$/,'')} 업데이트`:`${V.items.length}건`)+(nNew?` · <button type="button" class="nw" data-k="new">새 항목 ${nNew}</button>`:'');
  const ti=id=>V.items.filter(d=>d._tg.includes(id)).length;

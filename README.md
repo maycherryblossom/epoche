@@ -47,7 +47,7 @@ There are three ways to use it. You can combine the second and third.
 
 ### Using the shared list
 
-The `list/` folder holds what was collected here each day. It contains facts only: date, category, paper title and authors, source, and link. Summaries, headlines, and thumbnails are left out on purpose. Your agent opens each source and writes its own summary.
+The `list/` folder holds what was collected here: the daily papers, news, and hands-on reports, plus curated lists of TAP, CHI 2026, and SIGGRAPH papers and of startups from accelerator programs. It contains facts only: date, category, paper title and authors, source, and link. Summaries, headlines, and thumbnails are left out on purpose. Your agent opens each source and writes its own summary.
 
 ```bash
 git remote add upstream https://github.com/maycherryblossom/epoche.git

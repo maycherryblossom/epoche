@@ -1,6 +1,7 @@
 """공유 목록 (표준 라이브러리만).
 
 공유 목록(list/)은 수집한 항목의 사실 정보만 담는다: 날짜, 분류, 제목(논문), 저자, 출처, 링크.
+종류: 논문(학회·arXiv, TAP, CHI, SIGGRAPH), 스타트업, 뉴스, 사용기.
 요약·뉴스 제목·썸네일처럼 글이나 그림인 것은 넣지 않는다. 그 부분은 받는 쪽 에이전트가
 skills/fill-from-list/SKILL.md대로 원문을 열어 직접 채운다.
 
@@ -13,13 +14,21 @@ from pathlib import Path
 
 # 공유 목록에 남기는 필드. 여기 없는 필드는 모두 버린다.
 # 주제 태그(tg)는 만든 사람의 config에 묶여 있어 넣지 않는다. 받는 쪽이 자기 config로 붙인다.
-KEEP = {
-    "papers": ("d", "th", "t", "au", "v", "url", "ag"),
-    "feed": ("d", "th", "who", "src", "url", "ag"),
-    "social": ("d", "th", "pf", "who", "src", "url", "ag"),
+PAPER = ("d", "th", "t", "au", "v", "url", "ag")
+STARTUP = ("d", "th", "nm", "tp", "t", "au", "v", "url", "ag")
+FEED = ("d", "th", "who", "src", "url", "ag")
+# 목록 이름 → (내 사이트 데이터 파일(site 폴더 기준), 남기는 필드)
+LISTS = {
+    "papers": ("data/papers-etc.json", PAPER),
+    "papers-tap": ("data/papers-tap.json", PAPER),
+    "papers-chi": ("data/papers-chi.json", PAPER),
+    "papers-siggraph": ("data/papers-siggraph.json", PAPER),
+    "startups": ("data/startups.json", STARTUP),
+    "feed": ("feed.json", FEED),
+    "social": ("social.json", ("d", "th", "pf", "who", "src", "url", "ag")),
 }
-# 종류별 내 사이트 데이터 파일 (site 폴더 기준)
-SITE_FILES = {"papers": "data/papers-etc.json", "feed": "feed.json", "social": "social.json"}
+KEEP = {k: v[1] for k, v in LISTS.items()}
+SITE_FILES = {k: v[0] for k, v in LISTS.items()}
 
 
 def strip(kind, item):
@@ -41,6 +50,8 @@ def export(site, out):
     site, out = Path(site), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for kind, rel in SITE_FILES.items():
+        if not (site / rel).exists():
+            continue
         items = [strip(kind, x) for x in load(site / rel) if x.get("url")]
         items.sort(key=lambda x: x.get("d", ""), reverse=True)
         (out / f"{kind}.json").write_text(dump(items), encoding="utf-8")

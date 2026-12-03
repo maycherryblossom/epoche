@@ -11,5 +11,13 @@
     });
   };
   var safeUrl = function (u) { var s = String(u == null ? "" : u).trim(); return /^https?:\/\//i.test(s) ? s : "#"; };
-  g.Items = { cleanItems: cleanItems, safeUrl: safeUrl };
+  // 검색: 낱말마다 따로 찾는다(순서 무관, 모두 있어야 함). 문장부호는 띄어쓰기로 본다.
+  var norm = function (s) { return String(s == null ? "" : s).toLowerCase().replace(/[\-\u2010-\u2015:;,.!?'"()\[\]{}/_|·]/g, " "); };
+  var matchQuery = function (text, q) {
+    var words = norm(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var t = norm(text);
+    return words.every(function (w) { return t.indexOf(w) !== -1; });
+  };
+  g.Items = { cleanItems: cleanItems, safeUrl: safeUrl, matchQuery: matchQuery };
 })(this);

@@ -43,6 +43,7 @@
 {"d": "2026-11-18", "th": "C", "t": "WM^MLLM: Turning MLLMs into World Models", "au": "Baiang Li, Enze Xie 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.24193", "ag": false},
 {"d": "2026-11-17", "th": "F", "t": "Controlling Proactive Multimodal AI: Separating Perception from Participation", "au": "Muawiz Feroze Khan, Fatima Ali 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.22431", "ag": true},
 {"d": "2026-11-17", "th": "G", "t": "Causal Dioramas: Controllable Video Generation, Revision and Editing via Intervention", "au": "Yifan Shen, Xinyi Yang 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.28098", "ag": false},
+{"d": "2026-11-16", "th": "F", "t": "ALIVE: Making Streaming Video Models Interactive", "au": "Jinzhao Li, Yuan Xu 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.21366", "ag": false},
 {"d": "2026-11-16", "th": "F", "t": "BLIP-Live: Balancing Timeliness & Firing Precision in Proactive Streaming Video Agents", "au": "Kanchana Ranasinghe, Hong-Lu Zhou 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.21553", "ag": false},
 {"d": "2026-11-16", "th": "G", "t": "UbiEnlight: User-Perception-Aware Real-Time Low-Light Video Enhancement on Mobile Devices and Smartglasses", "au": "Minfan Wang, Sicong Liu 외", "v": "IMWUT 2026", "url": "https://arxiv.org/abs/2611.28085", "ag": false},
 {"d": "2026-11-16", "th": "G", "t": "VIVID: A Visual Harness for Agentic Video Editing", "au": "Wenhan Yu, Zhaoxi Zhang 외", "v": "arXiv", "url": "https://arxiv.org/abs/2611.20688", "ag": true},

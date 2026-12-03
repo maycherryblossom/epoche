@@ -33,3 +33,26 @@ test("링크는 http(s)만, 나머지는 #", () => {
   assert.equal(safeUrl("data:text/html,x"), "#");
   assert.equal(safeUrl(undefined), "#");
 });
+
+const { matchQuery } = ctx.Items;
+
+test("matchQuery: every word must appear, in any order", () => {
+  const t = "ALIVE: Making Streaming Video Models Interactive 맡긴 일을 기억하는 영상 LLM";
+  assert.equal(matchQuery(t, "alive"), true);
+  assert.equal(matchQuery(t, "streaming interactive"), true);
+  assert.equal(matchQuery(t, "interactive  ALIVE"), true);
+  assert.equal(matchQuery(t, "영상 기억"), true);
+  assert.equal(matchQuery(t, "streaming robot"), false);
+});
+
+test("matchQuery: punctuation in title or query does not block a match", () => {
+  const t = "Real-Time Egocentric Assistant: A Benchmark";
+  assert.equal(matchQuery(t, "real time"), true);
+  assert.equal(matchQuery(t, "real-time assistant"), true);
+  assert.equal(matchQuery(t, "assistant:"), true);
+});
+
+test("matchQuery: empty query matches everything", () => {
+  assert.equal(matchQuery("anything", ""), true);
+  assert.equal(matchQuery("anything", "   "), true);
+});

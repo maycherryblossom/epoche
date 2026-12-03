@@ -1,8 +1,55 @@
 {
  "tabs": [
   {
+   "key": "tap",
+   "name": "TAP",
+   "file": "data/papers-tap.json",
+   "kind": "paper",
+   "categories": {
+    "A": "눈을 속이는 렌더링",
+    "B": "가상 인간과 에이전트",
+    "C": "몸과 자기 지각",
+    "D": "햅틱과 다감각",
+    "E": "AR·모빌리티 현장",
+    "F": "AI와 인간 지각",
+    "G": "눈·뇌·생체신호"
+   },
+   "group": "papers"
+  },
+  {
+   "key": "chi",
+   "name": "CHI 2026",
+   "file": "data/papers-chi.json",
+   "kind": "paper",
+   "categories": {
+    "A": "에이전틱 협업",
+    "B": "AI와 인간의 마음",
+    "C": "XR·공간 컴퓨팅",
+    "D": "웨어러블·입력·센싱",
+    "E": "햅틱·몸·로봇",
+    "F": "모빌리티",
+    "G": "접근성·창작"
+   },
+   "group": "papers"
+  },
+  {
+   "key": "siggraph",
+   "name": "SIGGRAPH",
+   "file": "data/papers-siggraph.json",
+   "kind": "paper",
+   "categories": {
+    "A": "3D 생성·재구성",
+    "B": "영상·이미지 생성",
+    "C": "캐릭터·모션·아바타",
+    "D": "시뮬레이션·기하",
+    "E": "렌더링·디스플레이·광학",
+    "F": "CAD·제작·디자인"
+   },
+   "group": "papers"
+  },
+  {
    "key": "etc",
-   "name": "논문",
+   "name": "학회·arXiv",
    "file": "data/papers-etc.json",
    "kind": "paper",
    "categories": {
@@ -15,6 +62,19 @@
     "G": "영상 생성·편집"
    },
    "group": "papers"
+  },
+  {
+   "key": "startups",
+   "name": "스타트업",
+   "file": "data/startups.json",
+   "kind": "startup",
+   "categories": {
+    "A": "YC",
+    "B": "네이버 D2SF",
+    "C": "Google for Startups",
+    "D": "딥테크 팁스",
+    "E": "팁스"
+   }
   },
   {
    "key": "feed",

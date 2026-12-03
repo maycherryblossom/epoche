@@ -10,7 +10,17 @@ description: 공유 목록(list/)에 있는 논문·뉴스·사용기를 내 사
 
 ## 0. 목록 최신화
 
-- 목록은 `list/papers.json`, `list/feed.json`, `list/social.json`(한 줄에 객체 하나, 최신이 위)이다.
+- 목록 파일(한 줄에 객체 하나, 최신이 위)과 넣을 곳:
+
+| 목록 | 내 데이터 파일 | 종류 |
+|---|---|---|
+| `list/papers.json` | `site/data/papers-etc.json` | 학회·arXiv 논문 (매일 수집) |
+| `list/papers-tap.json` | `site/data/papers-tap.json` | ACM TAP 논문 |
+| `list/papers-chi.json` | `site/data/papers-chi.json` | CHI 2026 논문 |
+| `list/papers-siggraph.json` | `site/data/papers-siggraph.json` | SIGGRAPH 논문 |
+| `list/startups.json` | `site/data/startups.json` | 스타트업 (YC, 네이버 D2SF 등) |
+| `list/feed.json` | `site/feed.json` | 뉴스 |
+| `list/social.json` | `site/social.json` | 사용기 |
 - 이 저장소를 fork·clone해 쓰고 있으면 원본 저장소의 `list/`만 가져온다:
   `git fetch upstream && git checkout upstream/main -- list/`
   (`upstream`은 원본 저장소. 없으면 `git remote add upstream <원본 저장소 주소>`.) 내 `site/`는 건드리지 않는다.
@@ -25,7 +35,7 @@ python3 scripts/shared_list.py todo --out /tmp/todo.json
 - 너무 오래된 것까지 나오면 `--since <YYYY-MM-DD>`로 자른다.
 - 주제 태그는 목록에 없다. 내 관심사에 맞는지는 2장에서 원문을 보고 내 `site/config.json` 기준으로 판단한다.
 - `th`(분류 코드)는 목록을 만든 사람의 탭 분류다. 내 config의 `tabs[].categories`가 같으면 그대로 쓰고, 다르면 다시 고른다.
-- 한 번에 많아도 30건 안팎만 한다. 남은 것은 다음에 한다.
+- 한 번에 많아도 30건 안팎만 한다. 남은 것은 다음에 한다. 학회 논문 목록(TAP·CHI·SIGGRAPH)은 수백 건이라, 처음에는 내 관심사에 가까운 분류(`th`)부터 고른다.
 
 ## 2. 한 건씩 채우기
 
@@ -35,6 +45,7 @@ python3 scripts/shared_list.py todo --out /tmp/todo.json
    `python3 scripts/shared_list.py skip <url...> --reason "관심사 밖"`
 3. 글을 쓴다. 규칙은 `write-summary` skill:
    - 논문: `hook`, `s`. `id`는 내 파일의 규칙대로 새로 붙인다.
+   - 스타트업: `hook`(무엇을 만드는지 명사구), `s`(1~2문장: 무엇을 하는 팀인지, 창업 연도·위치·규모처럼 원문에 있는 사실). `img`는 `false`.
    - 뉴스·사용기: `title`, `pts`.
 4. 목록의 사실 필드는 그대로 쓰되, 원문과 다르면 원문을 따른다(날짜, 학회명 등). 학회명은 확인된 경우만 쓴다.
 5. `tg`는 내 config의 주제 id로 붙인다. 판단이 어려우면 빼 둔다(사이트가 핵심어로 붙인다).
