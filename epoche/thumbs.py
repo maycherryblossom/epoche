@@ -94,10 +94,15 @@ def _to_jpg(data, out):
 
 
 def html_img_url(aid, page, src):
-    """arXiv HTML의 그림 src → 절대 URL. <base>가 없으면 페이지 주소(/html/<id>) 기준으로 푼다."""
-    from urllib.parse import urljoin
+    """arXiv HTML의 그림 src → 절대 URL. <base>가 없으면 페이지 주소(/html/<id>) 기준으로 푼다.
+    풀린 주소가 https://arxiv.org가 아니면 None (file://, 로컬 주소 등을 받지 않는다)."""
+    from urllib.parse import urljoin, urlparse
     base = re.search(r'<base href="([^"]+)"', page)
-    return urljoin(base.group(1) if base else f"https://arxiv.org/html/{aid}", src)
+    url = urljoin(base.group(1) if base else f"https://arxiv.org/html/{aid}", src)
+    u = urlparse(url)
+    if u.scheme != "https" or u.hostname not in ("arxiv.org", "www.arxiv.org"):
+        return None
+    return url
 
 
 def make_thumb(aid, out, get, source):
@@ -118,8 +123,9 @@ def make_thumb(aid, out, get, source):
         if "ltx_document" in page:
             _, figs = source.html_to_markdown(page)
             for f in figs:
-                if f["img"]:
-                    data = get(html_img_url(aid, page, f["img"]), binary=True)
+                url = f["img"] and html_img_url(aid, page, f["img"])
+                if url:
+                    data = get(url, binary=True)
                     break
     time.sleep(1)
     return _to_jpg(data, out) if data else None

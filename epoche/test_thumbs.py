@@ -15,6 +15,12 @@ class ThumbsTest(unittest.TestCase):
         self.assertEqual(th.html_img_url("2512.10942", '<base href="https://arxiv.org/html/2512.10942v1/">', "x1.png"),
                          "https://arxiv.org/html/2512.10942v1/x1.png")
 
+    def test_html_image_url_rejects_non_arxiv_targets(self):
+        self.assertIsNone(th.html_img_url("2512.10942", "", "file:///etc/passwd"))
+        self.assertIsNone(th.html_img_url("2512.10942", "", "http://127.0.0.1:8080/x.png"))
+        self.assertIsNone(th.html_img_url("2512.10942", '<base href="https://evil.example/">', "x1.png"))
+        self.assertIsNone(th.html_img_url("2512.10942", "", "https://arxiv.org.evil.example/x.png"))
+
     def test_only_arxiv_items_without_thumbnail_are_filled(self):
         items = [
             {"url": "https://arxiv.org/abs/2612.01152", "t": "A"},
