@@ -25,8 +25,10 @@ run() {  # $1 = 이름, $2 = skill 파일, 나머지 = 추가 도구(Claude Code
     claude) claude -p "$msg" --permission-mode acceptEdits \
               --allowedTools "Bash(python3:*)" "Bash(git:*)" "Bash(date:*)" Read Edit Write Glob Grep "$@" \
               --max-turns 120 ;;
-    codex)  codex exec --full-auto "$msg" ;;
-    gemini) gemini -p "$msg" --yolo ;;
+    # 웹에서 읽은 글이 에이전트에게 명령을 심을 수 있으니, 모든 명령을 자동 승인하는 모드(--yolo 등)는 쓰지 않는다.
+    # 샌드박스 안에서 파일 편집만 자동 승인한다. 샌드박스가 네트워크를 막으면 git push는 실패하니, 그때는 push만 스크립트에서 따로 한다.
+    codex)  codex exec --sandbox workspace-write "$msg" ;;
+    gemini) gemini -p "$msg" --sandbox --approval-mode auto_edit ;;
     *)      echo "AGENT는 claude, codex, gemini 중 하나"; return 1 ;;
   esac
   echo "-- $(date '+%T') $name 끝 (코드 $?)"
