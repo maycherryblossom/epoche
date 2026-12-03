@@ -1,105 +1,153 @@
 # epochē
 
-매일 나오는 논문·뉴스·사용기를 한 화면에서 훑고, Obsidian으로 옮겨 지식으로 쌓는 틀이에요. 모으고 쓰는 일은 각자 쓰는 AI 에이전트가 `skills/`의 규칙을 읽고 해요.
+A personal research radar. AI agents collect papers, news, and hands-on reports on the topics you care about. You skim them on one page, then turn the ones worth keeping into linked notes in Obsidian.
 
-- **에이전트를 가리지 않아요.** 규칙은 [Agent Skills](https://agentskills.io) 형식 한 벌이고, Claude Code·Codex·Gemini CLI·Cursor·Copilot이 `AGENTS.md`에서 같은 표를 보고 같은 파일을 읽어요.
-- **관심사는 설정 한 파일**(`site/config.json`)에만 있어요.
-- **스크립트는 결정적인 일만** 해요(arXiv 후보, 학회 확인, 노트 만들기). 고르기와 글쓰기는 AI가 해요.
-- 의존성 없음: Python 3.11+ 표준 라이브러리, 브라우저, (선택) Node 18+.
+![Screenshot of the epochē reading page](docs/screenshot.png)
 
-## 쓰는 방법 세 가지
+The page, the summaries, and the note templates are written in Korean. The code and setup are language-agnostic, so you can change the topics and the writing rules to suit your own field.
 
-```bash
-git clone https://github.com/<you>/epoche && cd epoche
-python3 -m http.server -d site 8000      # http://localhost:8000
+## How it works
+
+```
+collect (agent)  →  site/*.json  →  reading page  →  Obsidian inbox  →  notes, datasets, surveys
 ```
 
-| 방법 | 하는 일 | 에이전트에게 |
-|---|---|---|
-| **1. 그냥 보기** | 예시 데이터로 화면만 봐요 | — |
-| **2. 공유 목록 쓰기** | 이 저장소가 매일 모은 목록(`list/`)을 받아, 요약만 내 에이전트가 채워요 | "공유 목록에서 채워 줘" |
-| **3. 내 관심사로 모으기** | `site/config.json`을 고치고 직접 수집해요 | "오늘 뉴스·사용기 모아 줘", "오늘 논문 모아 줘" |
+1. An AI agent searches arXiv, news sites, and communities, and writes short summaries into JSON files under `site/`.
+2. The reading page (plain HTML, no build step) shows everything by date, with filters for topic and source.
+3. Papers you want to keep go to your Obsidian inbox with one click, or with `epoche add`.
+4. The agent fills in the notes: a structured summary, the datasets used, and links to related notes.
 
-2와 3은 같이 써도 돼요. 같은 링크는 한 번만 들어가요.
+What to collect is set in one file, `site/config.json`. How the agent should work is written as plain-text instructions in `skills/`. Scripts handle the deterministic parts (arXiv queries, venue checks, note files). The agent handles the judgment parts (picking items, writing summaries).
 
-### 2. 공유 목록
+## Requirements
 
-`list/papers.json`, `list/feed.json`, `list/social.json`에는 **사실 정보만** 있어요: 날짜, 분류, 논문 제목·저자, 회사·출처, 링크. 요약·뉴스 제목·썸네일은 없어요. 글과 그림은 원문 권리가 얽히니, 받는 쪽 에이전트가 원문을 열어 직접 써요(`fill-from-list` skill).
+- Python 3.11 or later (standard library only)
+- A browser
+- Any coding agent that can read files in a folder: Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, and so on
+- Node.js 18 or later, only for running the tests
 
-```bash
-git remote add upstream https://github.com/<원본>/epoche     # 처음 한 번
-git fetch upstream && git checkout upstream/main -- list/     # 목록만 최신으로
-python3 scripts/shared_list.py todo --since 2026-12-01        # 내 데이터에 없는 것
-```
-
-### 3. 내 관심사
-
-`site/config.json`에서 고칠 것:
-- `topics`: 화면에서 거를 주제와 핵심어
-- `collect.papers.queries` / `seeds`: arXiv 검색어, 따라갈 기준 논문(인용·추천)
-- `collect.news`: 관심 분야, 볼 출처, 검색어
-- `inbox`: Obsidian 볼트 이름과 받은함 폴더
-
-예시 데이터는 `[]`로 비우고 시작해요. 기준 논문을 처음 넣었으면 `python3 scripts/paper_candidates.py --days 400 --out /tmp/c.json`으로 한 번 넓게 훑어요.
-
-## Obsidian으로 쌓기
-
-화면의 **받은함에 담기**나 `epoche add`로 노트를 만들고, 에이전트에게 채우게 해요.
+## Getting started
 
 ```bash
-cp epoche/epoche.example.toml epoche/epoche.toml   # 볼트 경로 (git에 안 올라감)
-python3 epoche/epoche.py add 2611.33764
+git clone https://github.com/maycherryblossom/epoche.git
+cd epoche
+python3 -m http.server -d site 8000
 ```
 
-| skill | 결과 |
+Open http://localhost:8000. The repository ships with a few example items so you can see the page right away.
+
+There are three ways to use it. You can combine the second and third.
+
+| Option | What you do |
 |---|---|
-| `paper-note` | 정리 노트: 요약, 문제·방법·평가·결과·한계 표, 데이터셋, 관계 |
-| `deep-note` | 깊게 읽기: 절별 해설, 그림, 원문 인용 |
-| `dataset-note` | 데이터셋마다 노트 하나 + 전체 목록 + "이 데이터셋을 쓴 노트" |
-| `topic-survey` | 주제마다 `00-survey.md`: 분류, 읽을 순서와 상태, 비교 |
-| `link-notes` | 관계 필드(`builds_on`, `compares_with`, `related`, `datasets`), 함께 고치기 |
+| Just look | Browse the example data. Nothing else to set up. |
+| Use the shared list | Pull the daily list from this repository and let your agent write the summaries. |
+| Collect your own | Edit `site/config.json` with your topics and have your agent collect from scratch. |
 
-기존 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고, 되돌릴 수 있게 해요.
+### Using the shared list
 
-## 매일 자동으로
-
-수집용 clone을 따로 두고 예약 실행해요.
+The `list/` folder holds what was collected here each day. It contains facts only: date, category, paper title and authors, source, and link. Summaries, headlines, and thumbnails are left out on purpose. Your agent opens each source and writes its own summary.
 
 ```bash
-REPO=~/radar-collector AGENT=claude bash automation/collect.sh   # AGENT: claude, codex, gemini
+git remote add upstream https://github.com/maycherryblossom/epoche.git
+git fetch upstream
+git checkout upstream/main -- list/
 ```
 
-macOS는 `automation/launchd.example.plist`, Linux는 cron. 원문을 열 수 있어야 하니 로컬 실행을 권해요(클라우드는 arXiv·Semantic Scholar·OpenReview·OpenAlex·HN·뉴스 사이트 허용 필요).
+Then ask your agent to "fill from the shared list".
 
-## 구성
+### Collecting your own
+
+Edit these parts of `site/config.json`:
+
+- `topics`: the topics and keywords used to tag and filter items
+- `collect.papers.queries`: arXiv search queries, in arXiv API syntax
+- `collect.papers.seeds`: arXiv IDs of papers you consider central. The collector follows their citations and recommendations, which catches papers whose titles do not contain your keywords.
+- `collect.news`: a one-line description of your field, sources to check, and search terms
+- `inbox`: your Obsidian vault name and inbox folder
+
+Clear the example data by setting `site/data/papers-etc.json`, `site/feed.json`, and `site/social.json` to `[]`. Then ask your agent to collect today's papers or today's news.
+
+## Working with an agent
+
+Open the repository folder in your agent. Every agent is pointed to `AGENTS.md`, either directly or through `CLAUDE.md` and `GEMINI.md`. That file lists what the agent can do and which instructions to follow. The instructions live in `skills/<name>/SKILL.md` and use the [Agent Skills](https://agentskills.io) format. Agents that support skills pick them up automatically, and the rest read them from the table in `AGENTS.md`.
+
+| Skill | Use it to |
+|---|---|
+| `collect-news` | Collect today's news and hands-on reports into `site/feed.json` and `site/social.json` |
+| `collect-papers` | Collect today's papers into `site/data/papers-etc.json` |
+| `fill-from-list` | Add items from the shared list and write their summaries |
+| `write-summary` | Rules for every short summary (tone, length, numbers, attribution) |
+| `paper-note` | Fill an inbox note with a summary, a key-facts table, datasets, and related notes |
+| `deep-note` | Write a full section-by-section note on one paper |
+| `dataset-note` | Keep one note per dataset, plus an index and comparison notes |
+| `topic-survey` | Maintain a survey note per topic: taxonomy, reading order, comparisons |
+| `link-notes` | Record how notes relate and update the related notes together |
+
+Example requests: "Collect today's papers", "Fill the inbox note for 2611.33764", "Update the dataset notes for this paper".
+
+## Notes in Obsidian
+
+```bash
+cp epoche/epoche.example.toml epoche/epoche.toml   # set your vault path (not tracked by git)
+python3 epoche/epoche.py add 2611.33764            # create an inbox note with metadata
+python3 epoche/epoche.py venue "Paper title"       # check whether a paper was accepted at a venue
+```
+
+Each paper note carries relation fields in its frontmatter: `builds_on`, `compares_with`, `related`, and `datasets`. Obsidian's graph view and backlinks show the connections, and Dataview can query them.
+
+The agent shows you its proposed changes before it edits an existing note.
+
+The notes are plain Markdown with YAML frontmatter, so other Markdown-based tools can read them. Wikilinks (`[[...]]`) and callouts (`> [!note]`) are Obsidian conventions. If your tool does not support them, tell your agent which link style to use.
+
+## Daily automation
+
+Keep a separate clone for collection, so the automated runs never touch your working copy:
+
+```bash
+git clone https://github.com/<you>/epoche.git ~/radar-collector
+REPO=~/radar-collector AGENT=claude bash ~/radar-collector/automation/collect.sh
+```
+
+`AGENT` can be `claude`, `codex`, or `gemini`. To run it daily, use `automation/launchd.example.plist` on macOS or a cron entry on Linux.
+
+The agent reads untrusted web pages, so the script limits what it can do:
+
+- The agent cannot run commands and can only edit the data files.
+- Candidate searches and venue checks run in the script, before and after the agent.
+- A run is thrown away if anything other than the allowed data files changed.
+- Commits and pushes are made by the script, never by the agent.
+
+Run it locally if you can. Cloud agents often block the sites the collector needs to open.
+
+## Project structure
 
 ```
-site/        화면 + config.json(관심사) + 데이터
-list/        공유 목록 (사실 정보만)
-skills/      AI 작업 규칙: collect-news, collect-papers, fill-from-list, write-summary,
-             paper-note, deep-note, dataset-note, topic-survey, link-notes
-AGENTS.md    에이전트 공용 안내 (CLAUDE.md·GEMINI.md가 불러옴, .claude/.agents/skills → skills/)
-scripts/     paper_candidates.py(후보), shared_list.py(공유 목록)
-epoche/      Obsidian 노트 만들기, 학회 확인
-automation/  매일 실행 예시
+site/          reading page, config.json, and data files
+list/          shared daily list (facts and links only)
+skills/        instructions for the agent, one folder per task
+AGENTS.md      entry point for agents
+scripts/       arXiv candidates, shared list, collection checks
+epoche/        Obsidian note creation and venue checks
+automation/    daily collection script and launchd example
 ```
 
-## 지키는 것
+## Content guidelines
 
-- 피규어·PDF·원문 전문은 저장소에 올리지 않아요. 각자 로컬 볼트에만.
-- 요약은 다시 써요. 초록·기사 문장을 옮기거나 그대로 번역하지 않아요.
-- 확인된 학회만 학회명으로 써요.
-- 공개되지 않은 정보는 넣지 않아요.
+- Figures, PDFs, and full texts stay in your local vault. They are never committed.
+- Summaries are written fresh. They do not copy or directly translate abstracts or articles.
+- A venue is named only when it can be confirmed through OpenReview or OpenAlex. Otherwise the paper is listed as arXiv.
+- Only publicly available information goes in.
 
-## 테스트
+## Tests
 
 ```bash
 node --test site/tests/inbox.test.mjs site/tests/items.test.mjs
 python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py scripts/test_collect_guard.py epoche/test_epoche.py
 ```
 
-## 라이선스
+## License
 
-- 코드(`site/*.js|html|css`, `scripts/`, `epoche/`, `automation/`): MIT, [LICENSE](LICENSE)
-- 문서·skill·예시 데이터의 요약 글: CC BY 4.0, [LICENSE-docs](LICENSE-docs)
-- `list/`는 서지 정보와 링크 모음이에요. 가리키는 논문·기사의 권리는 각 원저자에게 있어요.
+- Code (`site/*.js`, `site/*.html`, `site/*.css`, `scripts/`, `epoche/`, `automation/`): [MIT](LICENSE)
+- Documentation, skills, and the summaries in the example data: [CC BY 4.0](LICENSE-docs)
+- `list/` holds bibliographic data and links. The papers and articles it points to belong to their authors.

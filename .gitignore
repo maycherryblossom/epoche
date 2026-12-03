@@ -10,3 +10,4 @@ figs/
 __pycache__/
 .DS_Store
 .env
+!docs/screenshot.png
