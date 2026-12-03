@@ -1,0 +1,88 @@
+"""공유 목록 (표준 라이브러리만).
+
+공유 목록(list/)은 수집한 항목의 사실 정보만 담는다: 날짜, 분류, 제목(논문), 저자, 출처, 링크.
+요약·뉴스 제목·썸네일처럼 글이나 그림인 것은 넣지 않는다. 그 부분은 받는 쪽 에이전트가
+skills/fill-from-list/SKILL.md대로 원문을 열어 직접 채운다.
+
+  python3 scripts/shared_list.py export --site <내 site 폴더> --out list    # 목록 만들기 (공유하는 쪽)
+  python3 scripts/shared_list.py todo --since 2026-12-01 --out todo.json     # 내 데이터에 없는 것 (받는 쪽)
+"""
+import argparse, json, sys
+from pathlib import Path
+
+# 공유 목록에 남기는 필드. 여기 없는 필드는 모두 버린다.
+# 주제 태그(tg)는 만든 사람의 config에 묶여 있어 넣지 않는다. 받는 쪽이 자기 config로 붙인다.
+KEEP = {
+    "papers": ("d", "th", "t", "au", "v", "url", "ag"),
+    "feed": ("d", "th", "who", "src", "url", "ag"),
+    "social": ("d", "th", "pf", "who", "src", "url", "ag"),
+}
+# 종류별 내 사이트 데이터 파일 (site 폴더 기준)
+SITE_FILES = {"papers": "data/papers-etc.json", "feed": "feed.json", "social": "social.json"}
+
+
+def strip(kind, item):
+    return {k: item[k] for k in KEEP[kind] if k in item}
+
+
+def dump(items):
+    """한 줄에 객체 하나인 JSON 배열."""
+    rows = [json.dumps(x, ensure_ascii=False) for x in items]
+    return "[\n" + ",\n".join(rows) + "\n]\n"
+
+
+def load(path):
+    p = Path(path)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
+def export(site, out):
+    site, out = Path(site), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for kind, rel in SITE_FILES.items():
+        items = [strip(kind, x) for x in load(site / rel) if x.get("url")]
+        items.sort(key=lambda x: x.get("d", ""), reverse=True)
+        (out / f"{kind}.json").write_text(dump(items), encoding="utf-8")
+        print(f"{kind}: {len(items)}건 → {out / f'{kind}.json'}")
+
+
+def todo(listed, mine, since=None):
+    have = {x.get("url") for x in mine}
+    res = []
+    for x in listed:
+        if x.get("url") in have:
+            continue
+        if since and x.get("d", "") < since:
+            continue
+        res.append(x)
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="공유 목록 만들기·받기")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("export", help="내 사이트 데이터에서 공유 목록을 만든다 (요약·썸네일 제외)")
+    e.add_argument("--site", required=True)
+    e.add_argument("--out", default="list")
+    t = sub.add_parser("todo", help="공유 목록 중 내 데이터에 없는 항목")
+    t.add_argument("--list", default="list")
+    t.add_argument("--site", default="site")
+    t.add_argument("--since", help="이 날짜(YYYY-MM-DD) 이후만")
+    t.add_argument("--out", help="결과 JSON 파일 (없으면 화면에)")
+    a = ap.parse_args(argv)
+    if a.cmd == "export":
+        export(a.site, a.out)
+        return
+    res = {}
+    for kind, rel in SITE_FILES.items():
+        res[kind] = todo(load(Path(a.list) / f"{kind}.json"), load(Path(a.site) / rel), a.since)
+    text = json.dumps(res, ensure_ascii=False, indent=1)
+    if a.out:
+        Path(a.out).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text + "\n")
+    print(" · ".join(f"{k} {len(v)}건" for k, v in res.items()), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

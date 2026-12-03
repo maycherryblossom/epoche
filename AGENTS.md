@@ -10,6 +10,7 @@
 |---|---|
 | 오늘 뉴스·사용기 모으기 | `skills/collect-news/SKILL.md` |
 | 오늘 논문 모으기 | `skills/collect-papers/SKILL.md` |
+| 공유 목록(`list/`)에서 내 데이터 채우기 | `skills/fill-from-list/SKILL.md` |
 | 짧은 요약 쓰기·다시 쓰기 (사이트) | `skills/write-summary/SKILL.md` |
 | 받은함 논문 노트 채우기 (정리 노트) | `skills/paper-note/SKILL.md` |
 | 논문 한 편 깊게 읽기 노트 | `skills/deep-note/SKILL.md` |
@@ -24,7 +25,7 @@
 
 - 관심사(주제, 검색어, 기준 논문, 출처)는 `site/config.json`에서 읽는다. skill 파일에 적지 않는다.
 - 볼트 위치는 `epoche/epoche.toml`(`vault`, `papers_folder`)에서 읽는다. skill의 `<papers>`가 이 경로다.
-- 수집은 데이터 파일(`site/data/*.json`, `site/feed.json`, `site/social.json`)만 고친다. 화면 코드와 skill은 사람이 요청할 때만 고친다.
+- 수집은 데이터 파일(`site/data/*.json`, `site/feed.json`, `site/social.json`)만 고친다. `list/`는 `scripts/shared_list.py export`로만 만든다(사람이 손으로 고치지 않는다). 화면 코드와 skill은 사람이 요청할 때만 고친다.
 - 데이터 파일은 한 줄에 객체 하나, 최신이 위. 고친 뒤 JSON으로 읽히는지 확인한다.
 - 원문을 열어 확인하지 못한 내용은 넣지 않는다. 기억으로 논문·기사를 지어내지 않는다.
 - 피규어, PDF, 원문 전문을 저장소에 넣지 않는다.

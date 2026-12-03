@@ -1,107 +1,105 @@
 # epochē
 
-매일 나오는 논문·뉴스·사용기를 **내 관심사대로** 모아, 한 화면에서 훑고 Obsidian으로 옮겨 정리하는 틀이에요. 모으고 요약하는 일은 각자 쓰는 AI 에이전트(Claude Code, Codex 등)가 이 저장소의 프롬프트를 읽고 해요.
+매일 나오는 논문·뉴스·사용기를 한 화면에서 훑고, Obsidian으로 옮겨 지식으로 쌓는 틀이에요. 모으고 쓰는 일은 각자 쓰는 AI 에이전트가 `skills/`의 규칙을 읽고 해요.
 
-- **관심사는 설정 한 파일**(`site/config.json`)에만 있어요. 코드와 프롬프트는 고치지 않아도 돼요.
-- **결정적인 일은 스크립트**가 해요: arXiv 후보 모으기, 학회 채택 확인, Obsidian 노트 만들기.
-- **판단과 글쓰기는 AI**가 해요: 고르기, 요약, 논문·데이터셋 노트, 노트 사이 관계. 규칙은 `skills/`에 있어요.
-- **에이전트를 가리지 않아요.** 규칙은 [Agent Skills](https://agentskills.io) 형식(`skills/<이름>/SKILL.md`) 한 벌이고, Claude Code·Codex·Gemini CLI·Cursor·Copilot 모두 `AGENTS.md`(또는 `CLAUDE.md`, `GEMINI.md`)에서 같은 표를 보고 같은 파일을 읽어요.
-- 의존성 없음: Python 3.11+ 표준 라이브러리, 브라우저, (선택) Node 18+로 테스트.
+- **에이전트를 가리지 않아요.** 규칙은 [Agent Skills](https://agentskills.io) 형식 한 벌이고, Claude Code·Codex·Gemini CLI·Cursor·Copilot이 `AGENTS.md`에서 같은 표를 보고 같은 파일을 읽어요.
+- **관심사는 설정 한 파일**(`site/config.json`)에만 있어요.
+- **스크립트는 결정적인 일만** 해요(arXiv 후보, 학회 확인, 노트 만들기). 고르기와 글쓰기는 AI가 해요.
+- 의존성 없음: Python 3.11+ 표준 라이브러리, 브라우저, (선택) Node 18+.
 
-> 이 저장소의 예시 설정과 데이터는 한 사람의 관심사(먼저 말하는 영상 비서, world model, 에이전트, 스마트 안경 등)예요. 내 것으로 바꿔 쓰세요.
+## 쓰는 방법 세 가지
+
+```bash
+git clone https://github.com/<you>/epoche && cd epoche
+python3 -m http.server -d site 8000      # http://localhost:8000
+```
+
+| 방법 | 하는 일 | 에이전트에게 |
+|---|---|---|
+| **1. 그냥 보기** | 예시 데이터로 화면만 봐요 | — |
+| **2. 공유 목록 쓰기** | 이 저장소가 매일 모은 목록(`list/`)을 받아, 요약만 내 에이전트가 채워요 | "공유 목록에서 채워 줘" |
+| **3. 내 관심사로 모으기** | `site/config.json`을 고치고 직접 수집해요 | "오늘 뉴스·사용기 모아 줘", "오늘 논문 모아 줘" |
+
+2와 3은 같이 써도 돼요. 같은 링크는 한 번만 들어가요.
+
+### 2. 공유 목록
+
+`list/papers.json`, `list/feed.json`, `list/social.json`에는 **사실 정보만** 있어요: 날짜, 분류, 논문 제목·저자, 회사·출처, 링크. 요약·뉴스 제목·썸네일은 없어요. 글과 그림은 원문 권리가 얽히니, 받는 쪽 에이전트가 원문을 열어 직접 써요(`fill-from-list` skill).
+
+```bash
+git remote add upstream https://github.com/<원본>/epoche     # 처음 한 번
+git fetch upstream && git checkout upstream/main -- list/     # 목록만 최신으로
+python3 scripts/shared_list.py todo --since 2026-12-01        # 내 데이터에 없는 것
+```
+
+### 3. 내 관심사
+
+`site/config.json`에서 고칠 것:
+- `topics`: 화면에서 거를 주제와 핵심어
+- `collect.papers.queries` / `seeds`: arXiv 검색어, 따라갈 기준 논문(인용·추천)
+- `collect.news`: 관심 분야, 볼 출처, 검색어
+- `inbox`: Obsidian 볼트 이름과 받은함 폴더
+
+예시 데이터는 `[]`로 비우고 시작해요. 기준 논문을 처음 넣었으면 `python3 scripts/paper_candidates.py --days 400 --out /tmp/c.json`으로 한 번 넓게 훑어요.
+
+## Obsidian으로 쌓기
+
+화면의 **받은함에 담기**나 `epoche add`로 노트를 만들고, 에이전트에게 채우게 해요.
+
+```bash
+cp epoche/epoche.example.toml epoche/epoche.toml   # 볼트 경로 (git에 안 올라감)
+python3 epoche/epoche.py add 2611.33764
+```
+
+| skill | 결과 |
+|---|---|
+| `paper-note` | 정리 노트: 요약, 문제·방법·평가·결과·한계 표, 데이터셋, 관계 |
+| `deep-note` | 깊게 읽기: 절별 해설, 그림, 원문 인용 |
+| `dataset-note` | 데이터셋마다 노트 하나 + 전체 목록 + "이 데이터셋을 쓴 노트" |
+| `topic-survey` | 주제마다 `00-survey.md`: 분류, 읽을 순서와 상태, 비교 |
+| `link-notes` | 관계 필드(`builds_on`, `compares_with`, `related`, `datasets`), 함께 고치기 |
+
+기존 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고, 되돌릴 수 있게 해요.
+
+## 매일 자동으로
+
+수집용 clone을 따로 두고 예약 실행해요.
+
+```bash
+REPO=~/radar-collector AGENT=claude bash automation/collect.sh   # AGENT: claude, codex, gemini
+```
+
+macOS는 `automation/launchd.example.plist`, Linux는 cron. 원문을 열 수 있어야 하니 로컬 실행을 권해요(클라우드는 arXiv·Semantic Scholar·OpenReview·OpenAlex·HN·뉴스 사이트 허용 필요).
 
 ## 구성
 
 ```
-site/                 화면 (정적 HTML, 데이터는 JSON에서 읽음)
-  config.json         ← 내 관심사: 탭, 주제와 핵심어, 수집 검색어·기준 논문·출처, Obsidian 볼트
-  data/papers-etc.json, feed.json, social.json   예시 데이터 몇 건
-skills/               AI 작업 규칙 (Agent Skills 형식, 에이전트 공용)
-  collect-news/       매일 뉴스·사용기 수집
-  collect-papers/     매일 논문 수집
-  write-summary/      짧은 요약 쓰기 (모든 글이 따름)
-  paper-note/         받은함 논문 노트를 정리 노트로 채우기
-  deep-note/          논문 한 편 깊게 읽기 노트
-  dataset-note/       데이터셋 노트·목록·비교
-  topic-survey/       주제 서베이: 분류, 읽을 순서, 비교, 제품
-  link-notes/         노트 사이 관계 필드, 함께 고치기, 점검
-AGENTS.md             에이전트 공용 안내 (CLAUDE.md, GEMINI.md는 이 파일을 불러옴)
-.claude/skills, .agents/skills   → skills/ 링크 (skill을 자동으로 찾는 에이전트용)
-scripts/paper_candidates.py   arXiv 검색 + 기준 논문 인용·추천 따라가기 → 후보 JSON
-epoche/epoche.py      Obsidian 논문 노트 만들기, 학회 채택 확인
-automation/           매일 자동 실행 예시 (셸 스크립트, macOS launchd)
+site/        화면 + config.json(관심사) + 데이터
+list/        공유 목록 (사실 정보만)
+skills/      AI 작업 규칙: collect-news, collect-papers, fill-from-list, write-summary,
+             paper-note, deep-note, dataset-note, topic-survey, link-notes
+AGENTS.md    에이전트 공용 안내 (CLAUDE.md·GEMINI.md가 불러옴, .claude/.agents/skills → skills/)
+scripts/     paper_candidates.py(후보), shared_list.py(공유 목록)
+epoche/      Obsidian 노트 만들기, 학회 확인
+automation/  매일 실행 예시
 ```
-
-## 5분 시작
-
-```bash
-git clone https://github.com/<you>/epoche && cd epoche
-python3 -m http.server -d site 8000      # http://localhost:8000 에서 예시 화면
-```
-
-1. `site/config.json`을 내 관심사로 고쳐요.
-   - `topics`: 화면에서 거를 주제와 핵심어
-   - `collect.papers.queries`: arXiv 검색어 (`abs:"world model" AND abs:egocentric` 같은 arXiv API 문법)
-   - `collect.papers.seeds`: 기준 논문 arXiv 번호. 이 논문을 인용한 논문과 비슷한 논문을 따라가요. 제목에 핵심어가 없는 논문을 잡는 데 중요해요.
-   - `collect.news`: 관심 분야 한 줄, 볼 출처, 검색어
-   - `inbox`: 내 Obsidian 볼트 이름과 받은함 폴더
-2. 예시 데이터(`site/data/papers-etc.json`, `site/feed.json`, `site/social.json`)를 `[]`로 비워요.
-3. AI 에이전트에게 이렇게 말해요:
-   - "오늘 뉴스·사용기 모아 줘" (skill을 못 찾는 에이전트면 "`skills/collect-news/SKILL.md`대로")
-   - "오늘 논문 모아 줘"
-
-처음 기준 논문을 넣었으면 `python3 scripts/paper_candidates.py --days 400 --out /tmp/c.json`으로 한 번 넓게 훑어요.
-
-## Obsidian으로 옮기기
-
-- 화면의 논문 항목에서 **받은함에 담기**를 누르면 `obsidian://` 링크로 볼트 받은함에 노트가 생겨요(볼트는 `config.json`의 `inbox`).
-- 더 자세한 노트는 `epoche`로 만들어요. 메타데이터, 라이선스, 학회 확인, 첫 피규어(내 볼트에만 저장)를 채워요.
-  ```bash
-  cp epoche/epoche.example.toml epoche/epoche.toml   # 볼트 경로 적기 (git에 안 올라감)
-  python3 epoche/epoche.py add 2611.33764
-  python3 epoche/epoche.py venue "논문 제목"
-  ```
-- 받은 노트를 채울 때는 "받은함 2611.33764 노트 정리해 줘"(`paper-note`). 데이터셋 노트와 서베이, 관계된 노트까지 함께 고쳐요(`dataset-note`, `topic-survey`, `link-notes`). 기존 노트는 바꿀 내용을 먼저 보여 줘요.
-- 논문 한 편을 깊이 읽을 때는 "2611.33764 깊게 읽기 노트 써 줘"(`deep-note`).
-
-### 노트가 쌓이면
-
-| 노트 | 하는 일 |
-|---|---|
-| 정리 노트 (`paper-note`) | 문제·방법·평가·결과·한계 표, 데이터셋, 관계 |
-| 데이터셋 노트 (`dataset-note`) | 데이터셋 하나에 노트 하나, "이 데이터셋을 쓴 노트" 표, 전체 목록 |
-| 서베이 (`topic-survey`) | 주제마다 `00-survey.md`: 분류, 읽을 순서와 상태, 비교 |
-| 관계 (`link-notes`) | 머리말 `builds_on`·`compares_with`·`related`·`datasets` → Obsidian 그래프·백링크·Dataview로 따라가기 |
-
-## 매일 자동으로
-
-수집용 clone을 하나 더 두고(내 작업 폴더와 분리) 예약 실행해요.
-
-```bash
-git clone <내 저장소> ~/radar-collector
-REPO=~/radar-collector AGENT=claude bash automation/collect.sh   # codex, gemini도 가능
-```
-
-- macOS: `automation/launchd.example.plist`의 주석대로.
-- Linux: `45 7 * * * REPO=$HOME/radar-collector bash $HOME/radar-collector/automation/collect.sh >> $HOME/epoche.log 2>&1`
-- 클라우드 에이전트에서 돌릴 때는 네트워크 허용이 필요해요: `export.arxiv.org`, `api.semanticscholar.org`, `api2.openreview.net`, `api.openalex.org`, `hn.algolia.com`, `news.hada.io`, 그리고 읽을 뉴스 사이트들. 허용 목록이 좁으면 검색 결과 조각만으로 쓰게 되니, 원문을 열 수 있는 로컬 실행을 권해요.
 
 ## 지키는 것
 
-- **피규어·PDF는 저장소에 올리지 않아요.** 논문마다 라이선스가 달라요. 각자 로컬 볼트에만 받아요.
-- **요약은 다시 써요.** 초록·기사 문장을 옮기거나 그대로 번역하지 않아요.
-- 확인된 학회만 학회명으로 써요. 저자 표기만 있으면 `arXiv`로 두고 요약 끝에 단서를 달아요.
+- 피규어·PDF·원문 전문은 저장소에 올리지 않아요. 각자 로컬 볼트에만.
+- 요약은 다시 써요. 초록·기사 문장을 옮기거나 그대로 번역하지 않아요.
+- 확인된 학회만 학회명으로 써요.
 - 공개되지 않은 정보는 넣지 않아요.
 
 ## 테스트
 
 ```bash
 node --test site/tests/inbox.test.mjs site/tests/items.test.mjs
-python3 -m unittest scripts/test_paper_candidates.py epoche/test_epoche.py
+python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py epoche/test_epoche.py
 ```
 
 ## 라이선스
 
-- 코드(`site/*.js`, `site/*.html`, `site/*.css`, `scripts/`, `epoche/`, `automation/`): MIT, [LICENSE](LICENSE)
-- 문서·skill(`skills/`, `README.md`, `AGENTS.md`)와 예시 데이터의 요약 글: CC BY 4.0, [LICENSE-docs](LICENSE-docs)
-- 예시 데이터가 가리키는 논문·기사 자체의 권리는 각 원저자에게 있어요.
+- 코드(`site/*.js|html|css`, `scripts/`, `epoche/`, `automation/`): MIT, [LICENSE](LICENSE)
+- 문서·skill·예시 데이터의 요약 글: CC BY 4.0, [LICENSE-docs](LICENSE-docs)
+- `list/`는 서지 정보와 링크 모음이에요. 가리키는 논문·기사의 권리는 각 원저자에게 있어요.

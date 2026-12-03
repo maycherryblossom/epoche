@@ -1,0 +1,16 @@
+[
+{"d": "2026-12-02", "th": "C", "pf": "Hacker News", "who": "Bret Taylor / Truss", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50733838", "ag": false},
+{"d": "2026-12-02", "th": "B", "pf": "X · Hacker News", "who": "Steve Yegge / 소프트웨어 팩토리", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50736864", "ag": true},
+{"d": "2026-12-01", "th": "A", "pf": "Hacker News", "who": "Draftmux", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50713581", "ag": false},
+{"d": "2026-12-01", "th": "A", "pf": "Hacker News", "who": "Claude Code 사용자 / 에이전트 팀 구성", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50710011", "ag": false},
+{"d": "2026-11-30", "th": "A", "pf": "Hacker News · GeekNews", "who": "Maarten Grootendorst / 에이전트 하네스 가이드", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50702171", "ag": false},
+{"d": "2026-11-30", "th": "A", "pf": "Hacker News", "who": "Symphony", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50699367", "ag": false},
+{"d": "2026-11-27", "th": "A", "pf": "Hacker News", "who": "ClawdTime · 개인 개발자", "src": "Show HN", "url": "https://clawdtime.com", "ag": true},
+{"d": "2026-11-23", "th": "C", "pf": "Hacker News", "who": "Claude Ship · HN 개발자들", "src": "Hacker News", "url": "https://news.ycombinator.com/item?id=50618513", "ag": true},
+{"d": "2026-11-20", "th": "C", "pf": "Hacker News", "who": "Signal · OS 레벨 AI 에이전트", "src": "Hacker News · Signal Blog", "url": "https://news.ycombinator.com/item?id=50572348", "ag": true},
+{"d": "2026-11-19", "th": "A", "pf": "GeekNews · Hacker News", "who": "LLM 리버스 엔지니어링 · 개인 블로그", "src": "GeekNews · slowchronicle.com", "url": "https://news.hada.io/topic?id=37466", "ag": true},
+{"d": "2026-11-17", "th": "A", "pf": "Hacker News", "who": "lend · 개인 개발자", "src": "Hacker News · blog.antonio.cx", "url": "https://blog.antonio.cx/running-agents-with-lend", "ag": true},
+{"d": "2026-11-11", "th": "B", "pf": "Hacker News", "who": "에이전트 48개 · 개인 프로젝트", "src": "Hacker News · pietromiotti.com", "url": "https://pietromiotti.com/latest/maya-site", "ag": true},
+{"d": "2026-10-06", "th": "B", "pf": "브런치", "who": "Hermes Agent · 국내 사용자", "src": "브런치 (@im-dan)", "url": "https://brunch.co.kr/@im-dan/26", "ag": true},
+{"d": "2026-09-16", "th": "B", "pf": "리뷰 블로그", "who": "Meta Ray-Ban Display · 1년 사용자", "src": "Android Central", "url": "https://www.androidcentral.com/wearables/meta-ray-ban-display-review", "ag": false}
+]
