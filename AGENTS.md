@@ -14,6 +14,7 @@
 | 짧은 요약 쓰기·다시 쓰기 (사이트) | `skills/write-summary/SKILL.md` |
 | 받은함 논문 노트 채우기 (정리 노트) | `skills/paper-note/SKILL.md` |
 | 논문 한 편 깊게 읽기 노트 | `skills/deep-note/SKILL.md` |
+| 논문 한 편 발표용 슬라이드 노트 (Marp) | `skills/slide-note/SKILL.md` |
 | 데이터셋 노트·목록·비교 | `skills/dataset-note/SKILL.md` |
 | 주제 서베이 (분류, 읽을 순서, 비교, 제품) | `skills/topic-survey/SKILL.md` |
 | 노트 사이 관계, 함께 고치기, 점검 | `skills/link-notes/SKILL.md` |

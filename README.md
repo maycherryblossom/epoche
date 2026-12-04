@@ -83,6 +83,7 @@ Open the repository folder in your agent. Every agent is pointed to `AGENTS.md`,
 | `write-summary` | Rules for every short summary (tone, length, numbers, attribution) |
 | `paper-note` | Fill an inbox note with a summary, a key-facts table, datasets, and related notes |
 | `deep-note` | Write a full section-by-section note on one paper |
+| `slide-note` | Make a seminar slide deck for one paper (Marp Markdown, exports to PDF/HTML) |
 | `dataset-note` | Keep one note per dataset, plus an index and comparison notes |
 | `topic-survey` | Maintain a survey note per topic: taxonomy, reading order, comparisons |
 | `link-notes` | Record how notes relate and update the related notes together |
