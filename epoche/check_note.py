@@ -18,6 +18,9 @@ ENGLISH_RUN = re.compile(r"(?:[A-Za-z][A-Za-z'\-]*[,;:]?\s+){14,}[A-Za-z]")
 PAPER_SECTIONS = ["한 줄", "요약", "핵심 정리", "데이터셋", "관계", "왜 볼 만한가"]
 PAPER_ROWS = ["문제", "입력 → 출력", "방법", "학습", "평가", "주요 결과", "공개", "한계"]
 SUMMARY_RANGE = (450, 700)
+VAGUE = ["향상", "개선됨", "우수", "좋음", "뛰어남", "높음", "낮음", "효과적"]
+NUM_CELL = re.compile(r"^[\s*~≈<>+\-−–]*\d[\d.,]*\s*(?:%|%p|[a-zA-Z가-힣/]{0,4})?[\s*]*(?:/\s*[\d.,]+[\s*%]*)*(?:\([^)]*\))?\s*$")
+TABLE_REF = re.compile(r"Tables?\.?\s+(\d+)(?:\s*(?:[–\-~]|to|and|,|&|및|와|과)\s*(\d+))?")
 
 
 def split_front(text):
@@ -68,6 +71,68 @@ def sections(body):
         elif cur is not None:
             out[cur].append(line)
     return {k: "\n".join(v).strip() for k, v in out.items()}
+
+
+def tables(body):
+    """마크다운 표 → [(시작 행 번호, 머리 칸, [본문 행 칸])]. 원문 인용 블록과 코드 블록 안은 뺀다."""
+    out, cur = [], None
+    for no, line in prose_lines(body):
+        t = line.strip()
+        if t.startswith("|"):
+            cells = [c.strip() for c in t.strip("|").split("|")]
+            if cur is None:
+                cur = (no, cells, [])
+            elif set(t) <= set("|-: "):
+                continue
+            else:
+                cur[2].append(cells)
+        elif cur is not None:
+            out.append(cur)
+            cur = None
+    if cur is not None:
+        out.append(cur)
+    return out
+
+
+def _tables(body, kind):
+    res = []
+    for no, head, rows in tables(body):
+        for r in rows:
+            for c in r:
+                plain = c.replace("*", "").strip()
+                if len(plain) <= 15 and not re.search(r"\d", plain) and any(v in plain for v in VAGUE):
+                    res.append(("WARN", f"{no}행 표: '{plain}' 칸. 수치·모델명·설정처럼 구체 값으로 쓴다"))
+        if kind != "deep" or len(rows) < 2:
+            continue
+        body_cells = [c for r in rows for c in r[1:]]
+        nums = sum(1 for c in body_cells if NUM_CELL.match(c.replace("**", "")))
+        if body_cells and nums / len(body_cells) >= 0.5 and not any(a in " ".join(head) + " ".join(r[0] for r in rows) for a in "↑↓"):
+            res.append(("WARN", f"{no}행 표: 수치 표인데 지표 방향(↑/↓)이 없다. 결과 표라면 열 제목에 붙인다"))
+    return res
+
+
+def table_numbers(text):
+    out = set()
+    for a, b in TABLE_REF.findall(text):
+        a = int(a)
+        if b and 0 < int(b) - a < 10:
+            out.update(range(a, int(b) + 1))
+        else:
+            out.add(a)
+            if b:
+                out.add(int(b))
+    return out
+
+
+def _source_tables(fm, body, sources):
+    aid = props(fm).get("arxiv", "")
+    src = Path(sources) / aid / "text.md" if aid and sources else None
+    if not src or not src.exists():
+        return []
+    missing = sorted(table_numbers(src.read_text(encoding="utf-8")) - table_numbers(body))
+    if not missing:
+        return []
+    return [("WARN", "원문 Table " + ", ".join(map(str, missing)) + "이 노트에 없다. 본문 표로 옮기거나 '부록: 그림·표 목록'에 적는다")]
 
 
 def detect_kind(text):
@@ -153,8 +218,8 @@ def _deep(fm, body):
     lim = [h for h in heads if "한계" in h]
     if not lim:
         res.append(("ERROR", "'한계와 검토 사항' 절이 없다"))
-    if not any("그림 목록" in h for h in heads):
-        res.append(("ERROR", "'부록: 그림 목록' 절이 없다"))
+    if not any("그림" in h and "목록" in h for h in heads):
+        res.append(("ERROR", "'부록: 그림·표 목록' 절이 없다"))
     if not re.search(r"!\[[^\]]*\]\(|!\[\[", body) and "그림 없음" not in body:
         res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
     if lim:
@@ -165,11 +230,18 @@ def _deep(fm, body):
     return res
 
 
-def check(path, kind="auto"):
+SOURCES = Path(__file__).resolve().parent.parent / "sources"
+
+
+def check(path, kind="auto", sources=SOURCES):
+    """sources: `epoche fetch`가 원문을 받아 둔 폴더. 머리말 arxiv의 text.md가 있으면 Table 번호를 대조한다."""
     text = Path(path).read_text(encoding="utf-8")
     fm, body = split_front(text)
     k = detect_kind(text) if kind == "auto" else kind
-    return _common(Path(path), body) + (_deep(fm, body) if k == "deep" else _paper(fm, body))
+    res = _common(Path(path), body) + (_deep(fm, body) if k == "deep" else _paper(fm, body)) + _tables(body, k)
+    if k == "deep":
+        res += _source_tables(fm, body, sources)
+    return res
 
 
 def report(path, kind="auto"):

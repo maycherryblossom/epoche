@@ -44,14 +44,19 @@ P1에 닿는다.
 """
 
 
-def errors(text, kind="auto", files=()):
+def errors(text, kind="auto", files=(), source_text=None):
     with tempfile.TemporaryDirectory() as td:
         for f in files:
             Path(td, f).parent.mkdir(parents=True, exist_ok=True)
             Path(td, f).write_bytes(b"x")
         p = Path(td, "note.md")
         p.write_text(text, encoding="utf-8")
-        return [m for lvl, m in cn.check(p, kind) if lvl == "ERROR"], [m for lvl, m in cn.check(p, kind) if lvl == "WARN"]
+        src = Path(td, "sources")
+        if source_text is not None:
+            (src / "2601.00001").mkdir(parents=True)
+            (src / "2601.00001" / "text.md").write_text(source_text, encoding="utf-8")
+        res = cn.check(p, kind, sources=src)
+        return [m for lvl, m in res if lvl == "ERROR"], [m for lvl, m in res if lvl == "WARN"]
 
 
 class PaperNoteTest(unittest.TestCase):
@@ -159,6 +164,39 @@ class DeepNoteTest(unittest.TestCase):
     def test_too_few_key_questions(self):
         e, _ = errors(DEEP.replace("3. 셋\n", ""), files=["figures/01-q/fig-01.png"])
         self.assertTrue(any("Key Questions" in m for m in e))
+
+    def test_vague_cell_warns(self):
+        t = DEEP.replace("## 5. 한계", "| 방법 | 결과 |\n|---|---|\n| A | 향상 |\n| B | 우수 |\n\n## 5. 한계")
+        _, w = errors(t, files=["figures/01-q/fig-01.png"])
+        self.assertTrue(any("향상" in m for m in w))
+
+    def test_numeric_table_without_direction_warns(self):
+        t = DEEP.replace("## 5. 한계", "| 모델 | 정확도 | F1 |\n|---|---:|---:|\n| A | 57.0 | 0.41 |\n| **B** | **63.9** | **0.52** |\n\n## 5. 한계")
+        _, w = errors(t, files=["figures/01-q/fig-01.png"])
+        self.assertTrue(any("↑" in m for m in w))
+
+    def test_numeric_table_with_direction_passes(self):
+        t = DEEP.replace("## 5. 한계", "| 모델 | 정확도 ↑ | 지연 (ms) ↓ |\n|---|---:|---:|\n| A | 57.0 | 41 |\n| **B** | **63.9** | **32** |\n\n## 5. 한계")
+        _, w = errors(t, files=["figures/01-q/fig-01.png"])
+        self.assertFalse(any("↑" in m for m in w))
+
+    def test_source_table_missing_from_note_warns(self):
+        t = DEEP.replace('status: "done"', 'arxiv: "2601.00001"\nstatus: "done"').replace("본문이다.", "본문이다. Table 1과 Tables 2–3을 옮겼다.")
+        _, w = errors(t, files=["figures/01-q/fig-01.png"], source_text="See Table 1. Table 2: x. Table 3: y. Table 4: z. Table 7 in appendix.")
+        hit = [m for m in w if "원문 Table" in m]
+        self.assertTrue(hit)
+        self.assertIn("4", hit[0])
+        self.assertIn("7", hit[0])
+        self.assertNotIn("Table 2", hit[0])
+
+    def test_all_source_tables_mentioned_passes(self):
+        t = DEEP.replace('status: "done"', 'arxiv: "2601.00001"\nstatus: "done"').replace("본문이다.", "본문이다. Table 1, Table 2.")
+        _, w = errors(t, files=["figures/01-q/fig-01.png"], source_text="Table 1: a. Table 2: b.")
+        self.assertFalse(any("원문 Table" in m for m in w))
+
+    def test_figure_and_table_list_heading_accepted(self):
+        e, _ = errors(DEEP.replace("## 부록: 그림 목록", "## 부록: 그림·표 목록"), files=["figures/01-q/fig-01.png"])
+        self.assertEqual(e, [])
 
     def test_auto_detects_deep(self):
         self.assertEqual(cn.detect_kind(DEEP), "deep")
