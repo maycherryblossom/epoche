@@ -1,29 +1,31 @@
 ---
 name: deep-note
-description: 논문 한 편을 Obsidian 해설 노트(절별 해설, 표, 그림, 원문 인용, 한계, 다른 노트와의 관계)로 깊게 쓸 때 쓴다.
+description: Use when writing a deep Obsidian commentary note on one paper (section-by-section commentary, tables, figures, source quotes, limitations, relations to other notes).
 ---
 
-# 깊게 읽기 노트 스타일 가이드 (deep-note)
+# Deep-reading note style guide (deep-note)
 
-`status: deep`으로 바꾼 논문을 자세한 해설 노트로 쓸 때 따르는 규칙이다. 한 화면 반 정도의 정리면 충분하면 `paper-note`를 쓴다. 내 볼트에 기준 노트가 생기면 그 경로를 여기에 적어 두고, 형식이 바뀌면 이 파일만 고친다.
+These are the rules for writing a detailed commentary note on a paper whose status was changed to `status: deep`. If a summary of about one and a half screens is enough, use `paper-note`. When your vault has a reference note, write its path here; when the format changes, edit only this file.
 
-## 0. 입력과 출력
+Write the note itself in Korean (평서문, ~다 체), as chapter 3 requires. Source quotes stay in the original English (chapter 6).
 
-- **먼저 [example.md](example.md)를 끝까지 읽는다.** 실제 노트에서 원문 인용 블록만 뺀 것이다. 절 구성, 표 쓰는 정도, 문체를 이 예시에 맞춘다.
-  - 쓰기 전에 보고에 example의 **표 목록**을 적는다: `절 · 표가 다루는 것 · 열 제목` 한 줄씩(example에는 표가 10개 넘게 있다).
-  - 다 쓴 뒤 내 노트의 표 목록을 같은 형식으로 나란히 적고, example에 있는 종류(비교 표, 구성 요소 표, 학습 단계 표, 결과 표, 한계 표)가 빠졌으면 이유를 적는다.
-  - 두 목록이 보고에 없으면 작업이 끝나지 않은 것이다.
-- 입력: arXiv 번호(또는 PDF), 받은함 노트(`_inbox/<arxiv>.md`)가 있으면 그 머리말
-- 원문 받기: `python3 epoche/epoche.py fetch <arxiv>` → `sources/<arxiv>/`에 본문(`text.md`), 그림(`fig-NN.png`), 그림 목록(`figures.md`), PDF(`paper.pdf`)가 생긴다. 그림과 PDF는 PyMuPDF가 있어야 나온다(`python3 -m pip install pymupdf`). **`text.md`를 끝까지 읽고 쓴다.**
-- 출력: `<papers>/<topic>/NN-<짧은-이름>.md` (`<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`)
-  - `NN`은 주제 폴더 안 순번(01부터). 서베이는 `00-survey.md`
-  - PDF는 `<papers>/<topic>/pdf/NN-<이름>.pdf`, 그림은 `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
-  - PDF 파일 이름은 볼트 안에서 하나뿐이어야 한다(원문 링크가 파일 이름으로 PDF를 찾는다)
-- 받은함 노트가 있으면 그 노트의 `deep:`에 `[[NN-이름]]`을 넣고 `status`를 `deep`으로 둔다. 다 쓰면 둘 다 `done`
+## 0. Input and output
 
-## 1. 머리말
+- **Read [example.md](example.md) to the end first.** It is a real note with only the source quote blocks removed. Match its section structure, how much it uses tables, and its style.
+  - Before writing, put the example's **list of tables** in your report: one line each, `절 · 표가 다루는 것 · 열 제목` (section · what the table covers · column titles). The example has more than 10 tables.
+  - After writing, put your note's list of tables in the same format side by side, and if any kind of table in the example (comparison table, component table, training-stage table, results table, limitations table) is missing, give the reason.
+  - If the two lists are not in the report, the work is not finished.
+- Input: arXiv ID (or PDF), and the frontmatter of the inbox note (`_inbox/<arxiv>.md`) if there is one
+- Getting the source: `python3 epoche/epoche.py fetch <arxiv>` → creates the text (`text.md`), figures (`fig-NN.png`), figure list (`figures.md`), and PDF (`paper.pdf`) in `sources/<arxiv>/`. Figures and the PDF need PyMuPDF (`python3 -m pip install pymupdf`). **Read `text.md` to the end before writing.**
+- Output: `<papers>/<topic>/NN-<짧은-이름>.md` (`<papers>` is `vault`/`papers_folder` in `epoche/epoche.toml`)
+  - `NN` is the sequence number within the topic folder (starting at 01). The survey is `00-survey.md`
+  - The PDF goes to `<papers>/<topic>/pdf/NN-<이름>.pdf`, figures to `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
+  - The PDF file name must be unique within the vault (source links find the PDF by file name)
+- If there is an inbox note, put `[[NN-이름]]` in its `deep:` and set its `status` to `deep`. When finished, both are `done`
 
-받은함 노트와 같은 필드 이름을 쓴다. 자세한 노트에서는 아래만 둔다.
+## 1. Frontmatter
+
+Use the same field names as the inbox note. In the detailed note, keep only the fields below.
 
 ```yaml
 ---
@@ -49,12 +51,12 @@ tags: ["paper"]
 ---
 ```
 
-- 학회명은 DOI, OpenReview 채택 기록, 학회 출판본(CVF 등)으로 확인된 것만 `venue`에 쓴다. arXiv Comments나 OpenAlex만 있으면 `venue_claimed`에 적는다.
-- OpenReview의 "CoRR"는 arXiv(DBLP 표기)이므로 학회가 아니다.
+- Write a venue name in `venue` only if it is confirmed by a DOI, an OpenReview acceptance record, or the venue's published version (CVF, etc.). If there is only an arXiv Comments field or OpenAlex, write it in `venue_claimed`.
+- "CoRR" on OpenReview means arXiv (DBLP notation), so it is not a venue.
 
-## 2. 문서 골격
+## 2. Document skeleton
 
-순서를 지킨다. 절 제목의 내용은 논문에 맞게 바꾼다.
+Keep this order. Change the content of section titles to fit the paper.
 
 ```markdown
 # 짧은 이름
@@ -85,18 +87,18 @@ tags: ["paper"]
 ## 부록: 그림·표 목록
 ```
 
-- 큰 절 사이에는 `---`를 넣는다.
-- 절 제목 끝에 논문 절 번호를 괄호로 붙인다: `## 3. 방법: Track-Forecast-Act (§3)`, `### 4.2 주요 결과 (Table 1)`.
-- 그림·표 번호가 판본마다 다르면 요약 아래에 한 줄로 기준을 밝힌다: `*그림·표 번호는 arXiv v1 PDF 기준이다.*`
+- Put `---` between major sections.
+- Append the paper's section number in parentheses at the end of a section title: `## 3. 방법: Track-Forecast-Act (§3)`, `### 4.2 주요 결과 (Table 1)`.
+- If figure and table numbers differ between versions, state the reference in one line below the summary: `*그림·표 번호는 arXiv v1 PDF 기준이다.*`
 
-## 3. 문체
+## 3. Style
 
-- 한국어 평서문(~다 체). 한 문장에 한 가지 내용.
-- 전문 용어는 영어 그대로 쓴다: plan state, input context, controlled comparison, representation collapse, selective decoding, sparse annotation → dense supervision.
-- 말투가 가볍거나 AI가 쓴 티가 나는 표현을 쓰지 않는다: "골라 쓴다", "읽는 법", "주목하자", "핵심이다", "~해 보자", "살펴보자". `epoche check`가 이 목록을 검사한다.
-- 문장마다 정보가 하나씩 있어야 한다. "이는 중요한 의미를 가진다", "다양한 실험을 통해" 같은 내용 없는 문장은 지운다.
-- 직접 만든 비유는 쓰지 않는다. 💡 같은 강조 callout도 쓰지 않는다.
-- **논문의 비유어를 한국어로 직역해 주어로 쓰지 않는다.** 원문이 "the clock scores"라고 써도 "시계가 점수를 얻는다"로 옮기지 않는다. 무엇이 입력되고, 어떤 판정 규칙 때문에, 어떤 수치가 나오는지 쓴다. 비유어가 필요하면 원문 영어를 따옴표로 둔다.
+- Korean declarative sentences (~다 체). One point per sentence.
+- Keep technical terms in English: plan state, input context, controlled comparison, representation collapse, selective decoding, sparse annotation → dense supervision.
+- Do not use casual expressions or ones that read as AI-written: "골라 쓴다", "읽는 법", "주목하자", "핵심이다", "~해 보자", "살펴보자". `epoche check` checks this list.
+- Every sentence must carry one piece of information. Delete empty sentences such as "이는 중요한 의미를 가진다", "다양한 실험을 통해".
+- Do not use analogies of your own. Do not use emphasis callouts such as 💡 either.
+- **Do not translate the paper's metaphors literally into Korean and use them as the subject.** Even if the source writes "the clock scores", do not render it as "시계가 점수를 얻는다". Write what is input, which judging rule causes it, and what number results. If the metaphor is needed, keep the original English in quotes.
 
 | 모호한 표현 | 고친 표현 |
 |---|---|
@@ -105,29 +107,29 @@ tags: ["paper"]
 | 모델이 시계를 따라간다 | time stamp만 2배·절반으로 바꿔도 실수 판별 AUROC가 0.971에서 0.79–0.80으로 떨어진다 |
 | 쌍이 통제하는 것 | 같은 녹화의 같은 경과 시간에서 뽑으므로 주방, 사람, 카메라, 입력 창 길이가 같다. instruction은 다를 수 있다 |
 
-- 질문에 답하는 문단은 결론을 먼저 쓰고, 그 근거를 "어떤 설계 때문인지 → 어떤 실험이 보여 주는지(수치) → 어디까지만 성립하는지" 순서로 쓴다.
-- 논문의 주장과 작성자 해석을 구분한다. 작성자 해석은 문장 끝에 `(노트 작성자 의견)`을 붙인다. 저자의 해석은 "저자들은 …라고 해석한다"로 쓴다.
-- 강조(`**…**`)는 대비가 핵심인 단어에만 쓴다: "실수가 일어난 **뒤에**", "**시점**에서 나온다".
-- 수치는 원문 그대로, 단위와 비교 대상을 함께 쓴다: "성공률을 15%에서 65%로 높였다".
+- A paragraph that answers a question states the conclusion first, then gives the evidence in this order: "which design causes it → which experiment shows it (numbers) → how far it holds".
+- Separate the paper's claims from the note writer's interpretation. Mark the note writer's interpretation by appending `(노트 작성자 의견)` at the end of the sentence. Write the authors' interpretation as "저자들은 …라고 해석한다".
+- Use emphasis (`**…**`) only on words where the contrast is the point: "실수가 일어난 **뒤에**", "**시점**에서 나온다".
+- Write numbers exactly as in the source, with units and comparison targets: "성공률을 15%에서 65%로 높였다".
 
-## 4. 표
+## 4. Tables
 
-- 비교·구성 요소·조건·지표·결과·한계는 표로 쓴다.
-- 열 제목은 정확한 명사로 쓴다: "예측 대상", "주요 내용", "평가 항목", "구성 요소", "방법", "출력". 질문형("무엇을 맞히나")은 쓰지 않는다.
-- 결과 표는 제안 방법 행을 굵게, 지표 방향을 `↑`/`↓`로 표시한다.
-- 실험 설계는 "조건" 표와 "지표 | 정의" 표를 나눠 쓴다.
+- Write comparisons, components, conditions, metrics, results, and limitations as tables.
+- Write column titles as precise nouns: "예측 대상", "주요 내용", "평가 항목", "구성 요소", "방법", "출력". Do not use question forms ("무엇을 맞히나").
+- In results tables, bold the proposed method's row and mark metric direction with `↑`/`↓`.
+- For experimental design, write a "조건" (conditions) table and a "지표 | 정의" (metric | definition) table separately.
 
-### 원문 표 옮기기
+### 원문 표 옮기기 (copying source tables)
 
-- 논문 본문의 결과 표(Table N)는 노트에도 표로 옮긴다. **행(비교 모델·설정)과 열(지표·데이터셋)을 빼지 않고**, 수치·단위·소수 자리를 원문 그대로 쓴다. 가장 좋은 행만 고르거나 평균만 남기지 않는다.
-- 원문이 굵게 표시한 최고값은 노트에서도 굵게 둔다. 지표 방향은 열 제목에 `↑`/`↓`로 붙인다.
-- 표 제목에 원문 번호와 쪽을 붙인다: `### 6.1 분류와 검색 (Table 1, p. 6)`.
-- 열이 8개를 넘으면 열 묶음으로 표를 나눈다(예: 데이터셋 1~4 / 5~8). 그래도 줄여야 하면 표 바로 아래에 `생략: 데이터셋별 8열 (원문 Table 1)`처럼 뺀 것을 적는다.
-- 본문에 옮기지 않은 표(부록 표 포함)는 "부록: 그림·표 목록"에 `| Table N (p. N) | 주요 내용 |`으로 모두 적는다. `epoche check`는 원문 `text.md`에 나오는 Table 번호가 노트에 없으면 WARN을 낸다.
-- 셀에는 구체 값을 쓴다: 수치, 모델명과 크기, 데이터 규모, 설정. "향상", "우수", "좋음", "높음"만 있는 셀은 쓰지 않는다(`epoche check`가 WARN).
-- 표 앞에는 무엇을 무엇과 비교하는 표인지 한 문장, 표 뒤에는 수치로 읽은 결과를 한두 문장 쓴다("같은 ViT-L끼리 비교하면 10초 예측에서 7.1 → 11.7").
+- Copy the paper's results tables (Table N) into the note as tables too. **Do not drop rows (compared models, settings) or columns (metrics, datasets)**, and write numbers, units, and decimal places exactly as in the source. Do not pick only the best row or keep only the average.
+- Keep bold in the note for best values the source bolded. Append metric direction to column titles with `↑`/`↓`.
+- Append the source number and page to the table title: `### 6.1 분류와 검색 (Table 1, p. 6)`.
+- If there are more than 8 columns, split the table by column groups (e.g. datasets 1–4 / 5–8). If it still has to be cut down, note what was dropped right below the table, as in `생략: 데이터셋별 8열 (원문 Table 1)`.
+- List every table not copied into the body (including appendix tables) in "부록: 그림·표 목록" as `| Table N (p. N) | 주요 내용 |`. `epoche check` gives a WARN if a Table number that appears in the source `text.md` is missing from the note.
+- Write concrete values in cells: numbers, model names and sizes, data scale, settings. Do not write cells that contain only "향상", "우수", "좋음", "높음" (`epoche check` gives a WARN).
+- Before a table, write one sentence on what it compares against what; after it, write one or two sentences on the result as read from the numbers ("같은 ViT-L끼리 비교하면 10초 예측에서 7.1 → 11.7").
 
-나쁜 예 (행을 고르고 수치 대신 말로 씀):
+Bad example (picks rows, uses words instead of numbers):
 
 ```markdown
 | 방법 | 결과 |
@@ -135,7 +137,7 @@ tags: ["paper"]
 | 제안 방법 | 기존보다 향상 |
 ```
 
-좋은 예 (원문 행·열 그대로, 출처와 방향 표시):
+Good example (source rows and columns as-is, with source and direction marked):
 
 ```markdown
 ### 6.4 행동 예측 (Table 4, p. 8)
@@ -149,7 +151,7 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 | VL-JEPA ViT-L/256 | 34.2 | 26.0 | **19.4** | **11.7** |
 ```
 
-## 5. 그림
+## 5. Figures
 
 ```markdown
 ![Fig. 3 · 전체 구조](figures/01-abc/fig-03.webp)
@@ -157,22 +159,22 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 *Fig. 3 · 그림이 보여 주는 흐름을 한두 문장으로. (A)(B) 패널은 차례로 설명. [원문 p. 4](https://arxiv.org/pdf/<id>v<n>#page=4)*
 ```
 
-- 그림은 해당 내용을 설명하는 문단 바로 뒤에 둔다. 논문 순서가 아니라 노트 흐름 순서다.
-- 캡션은 원문 캡션 번역이 아니라 그림을 읽는 데 필요한 내용을 다시 쓴 것이다.
-- 그림은 `epoche fetch`가 잘라 둔 `sources/<arxiv>/fig-NN.png`를 쓴다. 노트에 넣을 그림을 `figures/NN-<이름>/`으로 복사한다(webp로 바꿀 수 있으면 바꾼다).
-- **복사하기 전에 그림 파일을 하나씩 열어 본다.** 잘린 위치는 자동으로 정한 것이라 틀릴 수 있다(패널 하나만 잘림, 위 표가 같이 잘림). 틀렸으면 `figures.md`의 쪽 번호로 쪽 전체를 본 뒤 다시 자른다.
+- Place a figure right after the paragraph that explains its content. Follow the note's flow, not the paper's order.
+- The caption is not a translation of the source caption; rewrite it with what is needed to read the figure.
+- Use the figures `epoche fetch` cropped into `sources/<arxiv>/fig-NN.png`. Copy the figures you put in the note to `figures/NN-<이름>/` (convert to webp if you can).
+- **Open each figure file before copying it.** The crop positions are set automatically and can be wrong (only one panel cropped, the table above cropped along with it). If wrong, view the whole page using the page number in `figures.md`, then crop again.
   ```bash
   python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # 쪽 전체 보기
   python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (0~1 비율)
   ```
-- 그림을 볼 수 없는 에이전트는 `figures.md`의 원문 캡션으로 내용을 확인하고, 보고에 "그림 자르기 미확인"을 적는다.
-- 그림이 받아지지 않았으면(PyMuPDF 없음, HTML에 그림 없음) 그림 자리를 지어내지 않는다. 그림 목록만 쓰고 보고에 적는다.
-- 그림은 내 볼트에만 두고 공개 저장소에 올리지 않는다.
-- 부록 "그림·표 목록"에는 본문에 넣지 않은 그림과 표까지 전부 `| Fig. N (p. N) | 주요 내용 |`, `| Table N (p. N) | 주요 내용 |`으로 적는다.
+- Agents that cannot view images check the content using the source captions in `figures.md` and write "그림 자르기 미확인" (figure crop unverified) in the report.
+- If figures were not obtained (no PyMuPDF, no figures in the HTML), do not invent figure slots. Write only the figure list and note it in the report.
+- Keep figures only in your vault; do not upload them to the public repository.
+- In the appendix "그림·표 목록", list every figure and table, including those not placed in the body, as `| Fig. N (p. N) | 주요 내용 |` and `| Table N (p. N) | 주요 내용 |`.
 
-## 6. 원문 블록
+## 6. Source blocks
 
-해설 문단마다, 근거가 되는 원문 문장을 접힌 인용 블록으로 단다.
+For each commentary paragraph, attach the source sentences that support it as a collapsed quote block.
 
 ```markdown
 > [!quote]- 원문 [[01-abc.pdf#page=4|§3.2 · p.4]]
@@ -181,61 +183,61 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 > 두 번째 인용 문장 … [[01-abc.pdf#page=5|↗ §3.3 · p.5]]
 ```
 
-- PDF 안 위치(`selection=`)를 계산해 주는 도구가 있으면 그것으로 넣는다. 없으면 `#page=N` 링크만 달아도 된다. 어느 쪽이든 원문 문장은 PDF에서 그대로 가져오고 지어내지 않는다.
-- 인용은 영어 원문 그대로 둔다. 번역하지 않는다.
-- 한 블록에 1~3문장. 주장·정의·수치의 근거가 되는 문장을 고른다.
-- 이미 들어간 원문 블록은 고치지 않는다.
+- If there is a tool that computes the position inside the PDF (`selection=`), use it. If not, a `#page=N` link alone is fine. Either way, take the source sentences verbatim from the PDF and do not invent them.
+- Keep quotes in the original English. Do not translate them.
+- 1–3 sentences per block. Choose sentences that support a claim, definition, or number.
+- Do not modify source blocks that are already in place.
 
 ## 7. callout
 
-허용하는 것만 쓴다.
+Use only the allowed ones.
 
-| callout | 용도 |
+| callout | Purpose |
 |---|---|
-| `> [!abstract] 요약` | 문서 맨 위 요약 1개 |
-| `> [!quote]- 원문 …` | 원문 블록(도구가 넣음) |
-| `> [!warning] <제목>` | 본문·그림·표 사이 수치 불일치, 판본 차이 |
-| `> [!note] <제목>` | 저자가 단 단서나 실용성 제약처럼 본문 흐름 밖의 사실 |
+| `> [!abstract] 요약` | The single summary at the very top of the document |
+| `> [!quote]- 원문 …` | Source block (inserted by the tool) |
+| `> [!warning] <제목>` | Numeric inconsistencies between text, figures, and tables; version differences |
+| `> [!note] <제목>` | Facts outside the main flow, such as caveats the authors added or practical constraints |
 
-## 8. 한계와 검토 사항
+## 8. Limitations and open questions
 
-- `| 한계 | 설명 |` 표로 쓴다. 5~8행.
-- 저자가 밝힌 한계와 작성자가 찾은 한계를 함께 쓴다. 저자가 밝힌 것은 그렇다고 적고 원문 블록을 단다.
-- 일반화 범위(과제, 센서, 시점), 규칙 대 학습, 데이터 규모, 보고되지 않은 수치를 확인한다.
+- Write it as a `| 한계 | 설명 |` table. 5–8 rows.
+- Include both limitations the authors stated and ones the note writer found. Say when a limitation was stated by the authors, and attach a source block.
+- Check the scope of generalization (tasks, sensors, viewpoints), rule-based vs. learned, data scale, and unreported numbers.
 
-### 다른 노트와의 관계
+### 다른 노트와의 관계 (relations to other notes)
 
-- 머리말 관계 필드(`builds_on`, `compares_with`, `related`)에 넣은 노트마다 여기에 한 줄씩 설명한다. 필드의 뜻은 `link-notes` skill을 따른다.
-- 같은 볼트의 다른 논문 노트와 비교한다. 상대 경로 링크를 쓴다: `[XYZ](../Other%20Topic/02-xyz.md)`.
-- 무엇이 같고 다른지(시간 해상도, 예측 대상, 개입 시점)를 쓰고, 결합 가능성은 `(노트 작성자 의견)`으로 표시한다.
+- For each note put in the frontmatter relation fields (`builds_on`, `compares_with`, `related`), explain it here in one line. The meaning of the fields follows the `link-notes` skill.
+- Compare with other paper notes in the same vault. Use relative path links: `[XYZ](../Other%20Topic/02-xyz.md)`.
+- Write what is the same and what differs (temporal resolution, prediction target, intervention timing), and mark possible combinations with `(노트 작성자 의견)`.
 
-## 9. 관련 개념의 출처
+## 9. Sources of related concepts
 
-- `- **개념**: 한 줄 설명. [저자 연도](링크)` 형식. DOI나 arXiv 링크를 쓴다.
+- Format: `- **개념**: 한 줄 설명. [저자 연도](링크)`. Use DOI or arXiv links.
 
-## 10. 데이터셋 링크
+## 10. Dataset links
 
-- 논문이 쓰거나 만든 데이터셋은 `dataset-note` skill대로 데이터셋 노트로 링크하고 목록을 갱신한다. 머리말 `datasets`에도 넣는다.
-- 자체 수집 데이터는 링크 대신 규모와 공개 여부를 적는다: `데이터: 자체 수집(… 324개, 공개 여부 미기재)`.
+- Link datasets the paper uses or builds to dataset notes as the `dataset-note` skill describes, and update the index. Also put them in the frontmatter `datasets`.
+- For self-collected data, write the scale and release status instead of a link: `데이터: 자체 수집(… 324개, 공개 여부 미기재)`.
 
-## 11. 쓰기 순서
+## 11. Writing order
 
-1. `epoche fetch`로 원문을 받는다. `paper.pdf`를 `pdf/NN-<이름>.pdf`로 복사하고, `text.md`를 끝까지 읽는다. 머리말과 머리 부분(제목~Key Questions)을 쓴다.
-2. 절별 해설을 쓴다. 표와 그림 위치를 정한다.
-3. 그림을 확인하고(5장) 넣는다.
-4. 원문 블록을 넣고, 인용 문장이 PDF에 실제로 있는지 다시 확인한다.
-5. 한계, 다른 노트와의 관계, 관련 개념 출처, 그림·표 목록을 쓴다.
-6. 원문의 Table을 하나씩 노트와 대조한다. 옮긴 표는 행·열 수가 원문과 같은지, 옮기지 않은 표는 그림·표 목록에 있는지 본다.
-7. `python3 epoche/epoche.py check <노트>`가 ERROR 없이 끝날 때까지 고치고, 표 WARN은 하나씩 확인한다.
-8. 받은함 노트의 `status`·`deep`을 갱신하고, `link-notes` skill의 "함께 고치기"를 따른다.
+1. Get the source with `epoche fetch`. Copy `paper.pdf` to `pdf/NN-<이름>.pdf`, and read `text.md` to the end. Write the frontmatter and the head (title through Key Questions).
+2. Write the section-by-section commentary. Decide where tables and figures go.
+3. Check the figures (chapter 5) and insert them.
+4. Insert source blocks, and check again that the quoted sentences actually appear in the PDF.
+5. Write the limitations, relations to other notes, sources of related concepts, and the figure and table list.
+6. Compare each Table in the source against the note one by one. For copied tables, check that the number of rows and columns matches the source; for tables not copied, check that they are in the figure and table list.
+7. Fix until `python3 epoche/epoche.py check <노트>` finishes without ERROR, and review table WARNs one by one.
+8. Update the inbox note's `status` and `deep`, and follow "함께 고치기" (update together) in the `link-notes` skill.
 
-## 12. 하지 않는 것
+## 12. What not to do
 
-- 사내 자료, 회사 관점의 평가·가설을 노트에 넣지 않는다.
-- 초록을 그대로 옮겨 요약으로 쓰지 않는다. 다시 쓴다.
-- 기존 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고, 되돌릴 수 있게 한다.
+- Do not put internal company material or company-perspective evaluations or hypotheses in the note.
+- Do not copy the abstract as-is to use as the summary. Rewrite it.
+- When changing an existing note, show the changes first and keep them reversible.
 
-## 내 볼트에 맞추기
+## Adapting to your vault
 
-- 볼트 위치와 논문 폴더는 `epoche/epoche.toml`(`vault`, `papers_folder`)에 적는다. 이 파일은 git에 올라가지 않는다.
-- 노트 모양은 `epoche/templates/paper.md`를 내 형식에 맞게 고친다.
+- Write the vault location and papers folder in `epoche/epoche.toml` (`vault`, `papers_folder`). This file is not committed to git.
+- Edit `epoche/templates/paper.md` to fit your note format.

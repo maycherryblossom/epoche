@@ -1,19 +1,21 @@
 ---
 name: topic-survey
-description: 한 주제의 논문·벤치마크·제품을 모아 서베이 노트(00-survey)를 쓰거나 갱신할 때 쓴다. 분류표, 읽을 순서와 진행 상태, 접근 방식 비교, 제품 목록, 출처를 정리해 주제의 지도를 만든다.
+description: Use when writing or updating a survey note (00-survey) that gathers the papers, benchmarks, and products of one topic. It builds a map of the topic by organizing a taxonomy table, reading order and progress status, a comparison of approaches, a product list, and sources.
 ---
 
-# 주제 서베이 (topic-survey)
+# Topic survey (topic-survey)
 
-논문 노트가 쌓이면 개별 노트만으로는 "이 분야가 어떻게 나뉘고, 무엇을 읽었고, 무엇이 비어 있는지"가 보이지 않는다. 서베이 노트는 주제 폴더마다 하나 두는 **지도**다.
+Once paper notes pile up, the individual notes alone do not show "how this field divides up, what has been read, and what is missing". The survey note is a **map**, one per topic folder.
 
-## 0. 위치와 범위
+**Output language:** the survey note and the product list are written in Korean, following the templates below.
 
-- `<papers>/<주제>/00-survey.md`. 주제 폴더 하나에 하나.
-- 주제는 `site/config.json`의 `topics`와 맞추면 사이트와 볼트를 오가기 쉽다(강제는 아니다).
-- 조사 범위(학회, 연도, 제품 포함 여부)를 머리에 적는다. 범위 밖은 "찾지 못했다"가 아니라 "범위 밖"이다.
+## 0. Location and scope
 
-## 1. 골격
+- `<papers>/<주제>/00-survey.md`. One per topic folder.
+- Matching topics to `topics` in `site/config.json` makes it easy to move between the site and the vault (not required).
+- Write the survey scope (conferences, years, whether products are included) at the top. Anything outside the scope is "범위 밖" ("out of scope"), not "찾지 못했다" ("not found").
+
+## 1. Skeleton
 
 ```markdown
 ---
@@ -44,29 +46,29 @@ tags: ["survey"]
 ## 6. 출처
 ```
 
-## 2. 절별 규칙
+## 2. Rules per section
 
-### 분류
-- 갈래는 **무엇을 다르게 하는지**(예측 대상, 입력, 개입 시점)로 나눈다. 학회나 연도로 나누지 않는다.
-- 한 연구가 두 갈래에 걸치면 주된 쪽에 두고 비고에 적는다.
+### Taxonomy (분류)
+- Divide the branches by **what they do differently** (prediction target, input, intervention timing). Do not divide them by conference or year.
+- If one work spans two branches, put it under the main one and note this in the remarks.
 
-### 읽을 순서와 상태
-- 상태는 `done`(정리 노트 있음) · `deep`(깊게 읽기 노트 있음) · `대기` · `제외(이유)`.
-- 노트가 생기면 이 표를 먼저 고친다. 이 표가 주제 폴더의 진행판이다.
+### Reading order and status (읽을 순서와 상태)
+- Status is `done` (a summary note exists) · `deep` (a deep-reading note exists) · `대기` (waiting) · `제외(이유)` (excluded, with the reason).
+- When a note is created, update this table first. This table is the progress board of the topic folder.
 
-### 비교
-- 비교 축은 이 주제에서 판단에 실제로 쓰이는 것만 고른다: 예) "올바른 개입 시점의 정의", "계획이 바뀔 때 다시 세우는가", "학습 방식".
-- 표 형식: `| 노트 | 축1 | 축2 | 근거 |`. 근거에는 논문 절·표 번호를 적는다.
-- 노트에 근거가 없는 칸은 비워 두지 말고 "보고 안 됨"으로 쓴다.
+### Comparison (비교)
+- Pick only the comparison axes that are actually used for judgment in this topic: e.g., "올바른 개입 시점의 정의" (definition of the right intervention timing), "계획이 바뀔 때 다시 세우는가" (does it replan when the plan changes), "학습 방식" (training method).
+- Table format: `| 노트 | 축1 | 축2 | 근거 |`. In the evidence (근거) column, write the paper's section or table number.
+- Do not leave a cell empty when the note has no evidence for it; write "보고 안 됨" ("not reported").
 
-### 공통 원칙과 빈 곳
-- 여러 노트에서 반복되는 설계는 몇 편에서 나왔는지와 함께 쓴다.
-- "아무도 안 했다"는 조사 범위 안에서만 말한다: "이번 조사 범위에서 찾지 못했다".
-- 결합 아이디어는 `(노트 작성자 의견)`.
+### Common principles and gaps (공통 원칙과 빈 곳)
+- For a design that recurs across several notes, state how many papers it came from.
+- Say "nobody has done this" only within the survey scope: "이번 조사 범위에서 찾지 못했다" ("not found within the scope of this survey").
+- Mark ideas for combining approaches with `(노트 작성자 의견)`.
 
-## 3. 제품 목록 (선택)
+## 3. Product list (optional)
 
-제품·스타트업이 여럿이면 `<papers>/Products/제품 목록.md` 하나에 모은다.
+If there are several products or startups, collect them in a single `<papers>/Products/제품 목록.md`.
 
 ```markdown
 # 제품 목록
@@ -86,10 +88,10 @@ tags: ["survey"]
 - 무엇을 하나 / 어떻게 / 공개된 수치(출처, 근거 수준) / 관련 노트
 ```
 
-- 회사 발표 수치는 반드시 "회사 발표"로 적는다. 근거 수준 열은 빼지 않는다.
+- Always label company-announced numbers as "회사 발표" ("company announcement"). Do not drop the evidence-level (근거 수준) column.
 
-## 4. 갱신
+## 4. Updating
 
-- 새 논문 노트가 이 주제에 들어오면: 정리된 노트 줄, 분류표, 읽을 순서 표, 비교표를 갱신한다.
-- 갱신 날짜를 머리말 `date`에 반영한다.
-- 기존 서베이를 바꿀 때는 바뀔 내용을 먼저 보여 주고 확인받는다.
+- When a new paper note comes into this topic: update the summarized-notes line, the taxonomy table, the reading-order table, and the comparison table.
+- Reflect the update date in the frontmatter `date`.
+- When changing an existing survey, show the changes first and get confirmation.

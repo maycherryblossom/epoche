@@ -1,75 +1,77 @@
 ---
 name: write-summary
-description: 사이트에 들어가는 짧은 글(논문 hook·요약, 뉴스·사용기 제목·줄)을 쓰거나 다시 쓸 때 쓴다. 말투(~다 체), 길이, 수치·주장 주체 표기, 원문 문장을 옮기지 않는 규칙을 정한다. 다른 모든 수집·노트 skill이 이 규칙을 따른다.
+description: Use when writing or rewriting the short texts that go on the site (paper hook and summary, news and hands-on report titles and lines). Sets the rules for tone (~다 체), length, how to state numbers and who made a claim, and not copying sentences from the source. Every other collection and note skill follows these rules.
 ---
 
-# 요약 쓰기 (write-summary)
+# Writing summaries (write-summary)
 
-사이트에 들어가는 모든 짧은 글(논문 `hook`·`s`, 뉴스·사용기 `title`·`pts`)의 규칙이다. 수집 skill(`collect-papers`, `collect-news`)는 고르는 법만 정하고, **글은 이 파일대로 쓴다**. 논문 노트는 `paper-note`, 깊게 읽기 노트는 `deep-note` skill을 따른다.
+These are the rules for every short text that goes on the site (paper `hook` and `s`, news and hands-on report `title` and `pts`). The collection skills (`collect-papers`, `collect-news`) only decide how to pick items; **the text is written by this file**. Paper notes follow the `paper-note` skill, and deep-reading notes follow the `deep-note` skill.
 
-읽는 사람은 연구 동향을 훑으며 "이거 더 읽을까?"를 10초 안에 정하려는 연구자다. 그러니 **무엇이 새롭고, 얼마나 믿을 만한지**가 먼저 보여야 한다.
+Write the summaries themselves in Korean (평서문, ~다 체). The rules below describe how.
 
-## 1. 공통
+The reader is a researcher skimming research trends who wants to decide "should I read more of this?" within 10 seconds. So **what is new, and how trustworthy it is** must show first.
 
-- 평서체(~다). "~했다", "~한다", "~이다", "~라고 본다". 해요체(~요)는 쓰지 않는다.
-- 문장은 짧게(한 문장 80자 안팎). 한 문장에 한 가지.
-- **다시 쓴다.** 원문(초록·기사) 문장을 옮기거나 그대로 번역하지 않는다. 번역투 금지: "본 논문은", "~을 제안한다", "~에 대해", "~하는 것이 가능하다".
-- 전문 용어는 영어 그대로 두고, 처음 나올 때만 짧게 풀어 쓴다: "diffusion LLM(여러 토큰을 한꺼번에 만드는 언어모델)".
-- 수치는 원문에 있는 것만, 비교 대상과 함께: "기존 에이전트보다 11.2점 높았다" (O) / "성능이 크게 올랐다" (X).
-- 누가 한 주장인지 드러낸다. 저자·회사 자체 실험이면 "저자 실험에서", "회사 발표로는".
-- 과장어 금지: 획기적, 혁신적, 게임 체인저, 압도적, 최초(원문이 "first"라고 해도 "처음이라고 주장한다"처럼 주장으로).
-- AI가 쓴 티가 나는 표현 금지: "주목하자", "핵심이다", "살펴보자", "~해 보자", "이는 중요한 의미를 가진다", "다양한 실험을 통해". 노트 검사기(`epoche check`)가 일부를 잡는다.
-- 공개 사이트다. 공개된 정보만 쓰고, 특정 회사가 무엇을 해야 한다는 의견은 쓰지 않는다.
+## 1. General
 
-## 2. 논문
+- Declarative style (~다): "~했다", "~한다", "~이다", "~라고 본다". Do not use the polite 해요체 (~요).
+- Keep sentences short (about 80 characters per sentence). One thing per sentence.
+- **Rewrite.** Do not copy or directly translate sentences from the source (abstract, article). No translationese: "본 논문은", "~을 제안한다", "~에 대해", "~하는 것이 가능하다".
+- Keep technical terms in English, and gloss them briefly only the first time they appear: "diffusion LLM(여러 토큰을 한꺼번에 만드는 언어모델)".
+- Use only numbers that are in the source, together with what they are compared against: "기존 에이전트보다 11.2점 높았다" (O) / "성능이 크게 올랐다" (X).
+- Make clear who made the claim. If it is the authors' or company's own experiment, write "저자 실험에서", "회사 발표로는".
+- No hype words: 획기적, 혁신적, 게임 체인저, 압도적, 최초 (even if the source says "first", state it as a claim, as in "처음이라고 주장한다").
+- No expressions that read as AI-written: "주목하자", "핵심이다", "살펴보자", "~해 보자", "이는 중요한 의미를 가진다", "다양한 실험을 통해". The note checker (`epoche check`) catches some of them.
+- This is a public site. Write only public information, and do not write opinions about what a particular company should do.
 
-### hook (한 구절)
+## 2. Papers
 
-- 무엇을 하는지 명사구로, 25자 안팎. 방법 이름보다 **하는 일**을 쓴다.
-- 좋음: "추가 학습 없이 일반 VLM을 실시간 영상 비서로", "말 꺼내기 어려운 의견을 MR 속 대리인이 대신 말해 준다"
-- 나쁨: "StreamDLM 제안" (이름만), "스트리밍 영상 이해를 위한 새로운 프레임워크" (아무 논문에나 맞음)
+### hook (one phrase)
 
-### s (요약, 3~5문장, 300~450자)
+- A noun phrase saying what it does, about 25 characters. Write **what it does** rather than the method name.
+- Good: "추가 학습 없이 일반 VLM을 실시간 영상 비서로", "말 꺼내기 어려운 의견을 MR 속 대리인이 대신 말해 준다"
+- Bad: "StreamDLM 제안" (name only), "스트리밍 영상 이해를 위한 새로운 프레임워크" (fits any paper)
 
-순서: **기존 한계 → 방법 → 실험 설정 → 결과 → 단서**. 초록을 다시 읽고, 읽은 사람이 원문을 열지 않아도 "무엇을 어떻게 했고 얼마나 됐는지"를 알 수 있게 쓴다.
+### s (summary, 3–5 sentences, 300–450 characters)
 
-1. 기존 한계: 지금 방식이 무엇을 못 하는지, 왜 문제인지 한 문장.
-2. 방법: 핵심 아이디어와 그것이 실제로 어떻게 작동하는지 한 단계 더(무엇을 입력받아 무엇을 먼저/나중에 하는지). 기존 방법과 다른 점이 있으면 그것. 부품을 나열하지 않는다.
-3. 실험 설정: 데이터·벤치마크 이름, 규모(N명, 영상 수, 과제 수), 비교 대상.
-4. 결과: 핵심 수치 1~2개, 비교 대상과 함께. 결과가 없는 논문이면 무엇을 만들었는지(데이터셋·벤치마크·지표)와 공개 여부.
-5. 필요하면 끝에 짧은 단서: "16명 예비 실험이다", "저자 표기는 CoRL 2026 워크숍이지만 공식 목록에서는 아직 확인되지 않았다".
+Order: **existing limitation → method → experimental setup → results → caveat**. Re-read the abstract, and write so that the reader knows "what was done, how, and how well it worked" without opening the source.
 
-초록에 없는 예시나 수치를 지어내지 않는다. 길이를 채우려고 같은 말을 반복하지 않는다.
+1. Existing limitation: one sentence on what the current approach cannot do and why that is a problem.
+2. Method: the core idea, plus one more step on how it actually works (what it takes as input, what it does first and what later). If it differs from existing methods, say how. Do not list components.
+3. Experimental setup: data and benchmark names, scale (N participants, number of videos, number of tasks), baselines.
+4. Results: 1–2 key numbers, with what they are compared against. If the paper has no results, say what it built (dataset, benchmark, metric) and whether it is released.
+5. If needed, a short caveat at the end: "16명 예비 실험이다", "저자 표기는 CoRL 2026 워크숍이지만 공식 목록에서는 아직 확인되지 않았다".
 
-좋음:
+Do not invent examples or numbers that are not in the abstract. Do not repeat the same point to fill the length.
+
+Good:
 > VLM에 깊이 추정·추적 같은 도구를 붙인 공간 추론 에이전트는 도구를 부르는 코드를 한 번에 짜서, 중간에 틀려도 고치지 못했다. 이 연구는 도구를 한 번 부를 때마다 결과를 보고 다음 코드를 고쳐 쓰는 반복 방식으로 바꿨다. 추가 학습 없이 공간 추론 벤치마크 20개에서 기존 도구 사용 에이전트들과 비교했다. 평균 정확도 59.9%로 가장 강한 기존 에이전트보다 11.2점 높았다.
 
-나쁨 (초록 번역, 부품 나열, 근거 없음):
+Bad (abstract translation, list of components, no evidence):
 > 본 논문은 공간 추론을 위한 새로운 에이전트 프레임워크를 제안한다. 메모리 모듈, 도구 호출 모듈, 검증 모듈로 구성되며 다양한 벤치마크에서 우수한 성능을 보인다.
 
-(문체는 ~다 체지만 초록 번역투이고, 무엇이 새로운지와 수치가 없다.)
+(The style is ~다 체, but it reads as a translated abstract, and it says neither what is new nor any number.)
 
-## 3. 뉴스·사용기
+## 3. News and hands-on reports
 
 ### title
 
-- 누가 + 무엇을 + 핵심 숫자·날짜. 40~60자. 말줄임 "…"로 두 번째 사실을 이어도 된다.
-- 좋음: "SmartThings, Home Assistant 연동을 월 4.99달러 유료 API 플랜으로 전환… 기존 연동은 12월 15일 종료"
-- 사용기(social)는 앞에 갈래를 붙인다: "활용법: …", "후기: …", "토론: …"
+- Who + what + the key number or date. 40–60 characters. You may chain a second fact with an ellipsis "…".
+- Good: "SmartThings, Home Assistant 연동을 월 4.99달러 유료 API 플랜으로 전환… 기존 연동은 12월 15일 종료"
+- For hands-on reports (social), prefix the type: "활용법: …", "후기: …", "토론: …"
 
-### pts (2~5개)
+### pts (2–5 items)
 
-- 첫 줄만 보고도 무슨 일인지 알게 쓴다(사이트는 첫 줄만 먼저 보여 준다).
-- 다음 줄부터: 누가 무엇을 어떤 순서로, 제한(가격·지역·조건), 날짜.
-- 마지막 줄: 반응이나 단서(커뮤니티 반응 갈림, 보도가 짚은 위험, 확인 안 된 부분).
-- 사용기는 실제 사람이 한 일과 겪은 일 위주. 반응 규모(HN 점수, 댓글 수)를 적는다.
+- Write so that the first line alone tells what happened (the site shows only the first line at first).
+- From the next line on: who did what in what order, restrictions (price, region, conditions), dates.
+- Last line: reactions or caveats (split community reaction, risks the coverage pointed out, unconfirmed parts).
+- Hands-on reports focus on what real people did and experienced. Note the scale of the reaction (HN score, number of comments).
 
-## 4. 내기 전 확인
+## 4. Check before publishing
 
-- [ ] 원문 문장을 옮기지 않았다 (특히 초록 첫 두 문장)
-- [ ] 수치마다 비교 대상이나 단위가 있다
-- [ ] 저자·회사 주장과 확인된 사실이 구분된다
-- [ ] 학회명은 확인된 것만 `v`에 있다 (확인 안 된 표기는 요약 끝 단서로)
-- [ ] hook만 읽어도 다른 논문과 구별된다
-- [ ] ~다 체로 통일했다 (해요체 "~요"가 남지 않았다)
-- [ ] 논문 요약에 방법이 어떻게 작동하는지, 실험 설정, 결과 수치가 모두 있다
+- [ ] I did not copy sentences from the source (especially the first two sentences of the abstract)
+- [ ] Every number has a comparison target or a unit
+- [ ] The authors' or company's claims are kept apart from confirmed facts
+- [ ] Only confirmed venue names are in `v` (unconfirmed labels go in the caveat at the end of the summary)
+- [ ] The hook alone tells this paper apart from others
+- [ ] The style is consistently ~다 체 (no 해요체 "~요" left)
+- [ ] The paper summary includes how the method works, the experimental setup, and the result numbers

@@ -1,13 +1,15 @@
 ---
 name: dataset-note
-description: 논문 노트에 나온 데이터셋·벤치마크를 볼트의 데이터셋 목록과 데이터셋 노트로 정리할 때 쓴다. 새 데이터셋 노트 만들기, 목록에 한 줄 추가, 어떤 노트가 그 데이터셋을 쓰는지 표 갱신, 여러 데이터셋을 기준별로 비교하는 노트를 다룬다.
+description: Use when organizing the datasets and benchmarks that appear in paper notes into the vault's dataset index and dataset notes. Covers creating a new dataset note, adding a row to the index, updating the table of which notes use a dataset, and writing a note that compares several datasets against the same criteria.
 ---
 
-# 데이터셋 정리 (dataset-note)
+# Dataset notes (dataset-note)
 
-같은 데이터셋이 여러 논문에 나오면, 논문마다 다르게 설명하지 않고 **데이터셋 노트 하나**에 모은다. 논문 노트는 그 노트로 링크만 한다. 그러면 "이 데이터셋을 쓴 논문이 뭐였지?"와 "이 논문은 무엇으로 평가했지?"를 양쪽에서 찾을 수 있다.
+**Output language: the notes, the index, and the comparison notes are written in Korean. Section titles and fixed phrases in the templates below are used exactly as written.**
 
-## 0. 위치
+When the same dataset appears in several papers, do not describe it differently in each paper. Collect it in **one dataset note**. Paper notes only link to that note. This way both "which papers used this dataset?" and "what was this paper evaluated on?" can be answered from either side.
+
+## 0. Location
 
 ```
 <papers>/Datasets/
@@ -16,22 +18,24 @@ description: 논문 노트에 나온 데이터셋·벤치마크를 볼트의 데
   <주제> 데이터셋 비교.md      ← 필요할 때만
 ```
 
-- `<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`다. 폴더 이름은 내 볼트에 맞게 바꿔도 되지만 한 볼트 안에서는 하나로 정한다.
-- 파일 이름은 데이터셋의 **공식 표기**를 쓴다: `EPIC-KITCHENS-100`, `Something-Something v2`, `Ego4D`. 위키링크가 파일 이름으로 찾으므로 한 번 정한 표기는 바꾸지 않는다. 다른 표기(SSv2, EK-100)는 노트 머리말 `aliases`에 넣는다.
+(The tree above: `데이터셋 목록.md` is the single full index; `<데이터셋 이름>.md` is one note per major dataset; `<주제> 데이터셋 비교.md` is a comparison note, made only when needed.)
 
-## 1. 노트를 따로 만들지 정하기
+- `<papers>` is `vault`/`papers_folder` in `epoche/epoche.toml`. You may rename the folder to fit your vault, but use one name within a vault.
+- File names use the dataset's **official spelling**: `EPIC-KITCHENS-100`, `Something-Something v2`, `Ego4D`. Wikilinks resolve by file name, so once a spelling is chosen, do not change it. Put other spellings (SSv2, EK-100) in the note's frontmatter `aliases`.
 
-| 경우 | 할 일 |
+## 1. Deciding whether to make a separate note
+
+| Case | What to do |
 |---|---|
-| 볼트의 노트 2편 이상이 쓴다 | 데이터셋 노트를 만든다 |
-| 볼트의 논문이 **직접 만든** 데이터셋 | 1편이라도 노트를 만든다. "구축 논문"을 링크한다 |
-| 볼트의 데이터셋 노트가 **원천**으로 쓴 데이터셋 (다시 주석하거나 골라 만든 경우) | 노트를 만든다. 두 노트를 서로 링크한다 |
-| 1편만 평가에 한 번 쓴 벤치마크 | 노트 없이 목록에 한 줄만 |
-| 논문의 자체 수집 데이터(이름 없음) | 노트·목록 없이 논문 노트에 규모와 공개 여부만 |
+| Used by 2 or more notes in the vault | Make a dataset note |
+| A dataset **built by** a paper in the vault | Make a note even if only 1 paper uses it. Link it as the "구축 논문" (building paper) |
+| A dataset used as the **source** (원천) of a dataset note in the vault (re-annotated or subselected from it) | Make a note. Link the two notes to each other |
+| A benchmark used once for evaluation by only 1 paper | No note; one row in the index only |
+| The paper's own collected data (no name) | No note or index row; in the paper note, give only the size and whether it is public |
 
-## 2. 데이터셋 노트
+## 2. Dataset note
 
-짧은 노트 형식이다. 라벨 단위·측정 범위, 주석 파일 구조, 직접 센 통계까지 깊게 쓸 때는 `dataset-deep-note` skill을 따른다.
+This is the short note format. For in-depth notes covering label units and measurement scope, annotation file structure, and self-counted statistics, follow the `dataset-deep-note` skill.
 
 ```markdown
 ---
@@ -67,10 +71,10 @@ tags: ["dataset"]
 ← [[데이터셋 목록]]
 ```
 
-- "노트에서의 사용" 표의 **용도**는 구축 / 원천 / 사전학습 / 학습 / 평가 / 방법 차용 중에서 고른다. 하나의 노트가 두 용도로 쓰면 행을 나누지 않고 "학습·평가"로 쓴다.
-- 데이터셋 원본(영상, 이미지)은 받지 않는다. 주석 파일을 열어 볼 때도 내려받기 전에 사람에게 크기와 출처를 알리고 확인받는다. (예외: `dataset-deep-note` 3장의 공개 텍스트 주석 파일)
+- The **용도** (usage) column of the "노트에서의 사용" table takes one of: 구축 / 원천 / 사전학습 / 학습 / 평가 / 방법 차용 (built / source / pretraining / training / evaluation / method borrowed). If one note uses the dataset for two purposes, do not split the row; write "학습·평가".
+- Do not download the raw dataset (videos, images). Even when opening annotation files, tell the person the size and source and get confirmation before downloading. (Exception: the public text annotation files in chapter 3 of `dataset-deep-note`.)
 
-## 3. 데이터셋 목록
+## 3. Dataset index
 
 ```markdown
 # 데이터셋 목록
@@ -90,13 +94,13 @@ tags: ["dataset"]
 | 데이터셋 | 유형 | 규모 | 특징 | 사용 노트 |
 ```
 
-- 노트가 있는 데이터셋만 이름에 링크를 건다.
-- "사용 노트" 칸은 약칭과 용도: `ABC (학습·평가), XYZ (평가)`.
-- 분야 묶음(3.1, 3.2 …)은 데이터셋이 5개를 넘을 때 나눈다.
+- Link a dataset's name only if it has a note.
+- The "사용 노트" (using notes) cell holds the abbreviation and usage: `ABC (학습·평가), XYZ (평가)`.
+- Split into field groups (3.1, 3.2 …) when there are more than 5 datasets.
 
-## 4. 데이터셋 비교 노트
+## 4. Dataset comparison note
 
-특정 질문("계획에서 크게 벗어난 사례가 있는 데이터셋은?")에 답하려고 여러 데이터셋을 같은 기준으로 비교할 때만 만든다.
+Make one only when comparing several datasets on the same criteria to answer a specific question (e.g. "계획에서 크게 벗어난 사례가 있는 데이터셋은?", "which datasets contain cases that deviate far from the plan?").
 
 ```markdown
 # <주제> 데이터셋 비교
@@ -113,16 +117,16 @@ tags: ["dataset"]
 ## N. 출처
 ```
 
-- 기준마다 근거를 적는다: 논문 표 번호, 주석 파일, 직접 센 수.
-- 직접 센 수치는 어떻게 셌는지(파일, 조건)를 함께 쓴다.
+- Give evidence for each criterion: the paper's table number, the annotation file, a self-counted number.
+- For self-counted numbers, also write how they were counted (file, conditions).
 
-## 5. 한 번에 고칠 것 (체크)
+## 5. What to update together (checklist)
 
-새 논문 노트에서 데이터셋이 나오면:
+When a dataset appears in a new paper note:
 
-- [ ] 논문 노트 본문 "데이터셋" 절에 전부, 머리말 `datasets`에는 노트가 있는 것만
-- [ ] 데이터셋 노트가 있으면 "노트에서의 사용" 표에 한 행
-- [ ] 노트가 없고 1장 기준을 넘으면 새 노트
-- [ ] 데이터셋 목록에 행 추가 또는 "사용 노트" 칸 갱신, 약칭 줄에 새 노트 추가
+- [ ] All of them in the "데이터셋" section of the paper note body; in the frontmatter `datasets`, only those that have a note
+- [ ] If a dataset note exists, one row in its "노트에서의 사용" table
+- [ ] If there is no note and the dataset meets the criteria in chapter 1, a new note
+- [ ] In the dataset index, add a row or update the "사용 노트" cell, and add the new note to the abbreviation line
 
-기존 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고 확인받는다. 새로 만든 파일은 목록으로 알린다.
+When changing an existing note, first show what will change and get confirmation. Report newly created files as a list.

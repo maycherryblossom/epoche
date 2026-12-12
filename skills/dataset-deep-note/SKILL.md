@@ -1,23 +1,25 @@
 ---
 name: dataset-deep-note
-description: 데이터셋 하나를 깊게 읽는 Obsidian 노트(라벨 단위와 측정 범위, 주석 파일 구조, 직접 센 통계, 계보, 시점·도메인, 접근·보존, 예시, 활용)로 쓸 때 쓴다. 짧은 데이터셋 노트를 확장하거나, 공개 주석 파일을 직접 세어 논문 수치와 대조할 때도 쓴다.
+description: Use when writing an in-depth Obsidian note on a single dataset (label units and measurement scope, annotation file structure, self-counted statistics, lineage, viewpoint and domain, access and preservation, examples, uses). Also use when expanding a short dataset note, or when counting a public annotation file yourself to check it against the paper's numbers.
 ---
 
-# 데이터셋 깊게 읽기 노트 (dataset-deep-note)
+# Dataset deep-reading note (dataset-deep-note)
 
-`dataset-note`의 짧은 노트(한 줄 설명, 정보 표, 특징, 사용 표)로 부족할 때 쓴다. 논문 딥노트(`deep-note`)가 "이 논문이 무엇을 했나"에 답한다면, 데이터셋 딥노트는 **"이 데이터로 무엇을 잴 수 있고, 실제 파일은 어떻게 생겼고, 받아서 쓰려면 무엇이 필요한가"**에 답한다.
+**Output language: the note is written in Korean. Section titles and fixed phrases in the skeleton and tables below are used exactly as written.**
 
-## 0. 입력과 출력
+Use this when the short note from `dataset-note` (one-line description, info table, characteristics, usage table) is not enough. Where a paper deep note (`deep-note`) answers "what did this paper do?", a dataset deep note answers **"what can be measured with this data, what do the actual files look like, and what is needed to get and use it?"**
 
-- **먼저 [example.md](example.md)를 끝까지 읽는다.** 실제 데이터셋 노트에서 원문 인용 블록만 뺀 것이다. 절 구성과 표 밀도를 이 예시에 맞춘다.
-- 문체, 표, 그림, 원문 블록, callout은 `deep-note` skill의 3~7장을 그대로 따른다. 이 파일에는 데이터셋 노트에서 **달라지는 것**만 적는다.
-- 입력: 데이터셋 이름. 구축 논문의 arXiv 번호를 찾아 `python3 epoche/epoche.py fetch <arxiv>`로 받는다. 볼트에 구축 논문 딥노트가 있으면 그 노트와 PDF·그림을 다시 쓴다(새로 받지 않는다).
-- 출력: `<papers>/Datasets/<공식 표기>.md`. 짧은 노트가 이미 있으면 같은 파일을 확장한다(바꾸기 전에 보여 주고 백업한다).
-- 그림·PDF는 데이터셋을 보여 주는 것(예시 장면, 주석 화면, 통계)만 고르고, 넣기 전에 열어 본다.
-  - 구축 논문 딥노트가 볼트에 **있으면**: 그 노트가 잘라 둔 그림과 PDF를 상대 경로로 링크한다. `![…](../<topic>/figures/NN-이름/fig-03.png)`, 원문 블록은 `[[NN-이름.pdf#page=N|…]]`.
-  - **없으면**: PDF를 `<papers>/Datasets/pdf/<공식 표기>.pdf`로, 그림을 `<papers>/Datasets/figures/<공식 표기>/fig-NN.png`로 둔다. 원문 블록은 `[[<공식 표기>.pdf#page=N|…]]`.
+## 0. Input and output
 
-## 1. 머리말
+- **First read [example.md](example.md) to the end.** It is a real dataset note with only the source-quote blocks removed. Match its section layout and table density.
+- For writing style, tables, figures, source blocks, and callouts, follow chapters 3–7 of the `deep-note` skill as they are. This file lists only what **differs** for a dataset note.
+- Input: the dataset name. Find the arXiv number of the building paper and fetch it with `python3 epoche/epoche.py fetch <arxiv>`. If the vault already has a deep note for the building paper, reuse that note and its PDF and figures (do not fetch them again).
+- Output: `<papers>/Datasets/<공식 표기>.md` (`<공식 표기>` = official spelling). If a short note already exists, expand the same file (show the changes and back it up before changing it).
+- Pick only figures and PDF pages that show the dataset (example scenes, annotation interface, statistics), and open each one before including it.
+  - If a deep note for the building paper **exists** in the vault: link the figures and PDF that note already cropped, by relative path. `![…](../<topic>/figures/NN-이름/fig-03.png)`; source blocks use `[[NN-이름.pdf#page=N|…]]`.
+  - **If not**: put the PDF at `<papers>/Datasets/pdf/<공식 표기>.pdf` and figures at `<papers>/Datasets/figures/<공식 표기>/fig-NN.png`. Source blocks use `[[<공식 표기>.pdf#page=N|…]]`.
+
+## 1. Frontmatter
 
 ```yaml
 ---
@@ -27,11 +29,11 @@ tags: ["dataset"]
 ---
 ```
 
-논문 노트의 `arxiv` 필드를 쓰지 않으므로 `epoche check`의 원문 Table 번호 대조는 돌지 않는다. 대신 부록 표 목록을 직접 원문과 대조한다(5장).
+The note does not use the paper note's `arxiv` field, so `epoche check` does not run its source Table-number cross-check. Instead, check the appendix table list against the source yourself (chapter 5).
 
-## 2. 문서 골격
+## 2. Document skeleton
 
-아래 절은 **모두 필수**다. 해당 내용이 없으면 절을 지우지 않고 "원문·저장소에 기술 없음"이라고 쓴다.
+The sections below are **all required**. If there is no content for a section, do not delete it; write "원문·저장소에 기술 없음" (not described in the source or repository).
 
 ```markdown
 # <공식 표기>
@@ -73,9 +75,9 @@ tags: ["dataset"]
 ← [[데이터셋 목록]]
 ```
 
-### 2.1 기본 정보 표
+### 2.1 Basic info table
 
-`dataset-note`의 정보 표에 **시점** 행을 반드시 넣는다.
+To the info table from `dataset-note`, always add the **시점** (viewpoint) row.
 
 | 항목 | 내용 |
 |---|---|
@@ -87,39 +89,39 @@ tags: ["dataset"]
 | 수집 방식 | 원천 데이터, 자동/사람 주석, 주석자 수·시간 |
 | 공개 | 링크, 라이선스 |
 
-### 2.2 측정 범위 표
+### 2.2 Measurement scope table
 
-이 데이터의 라벨로 **잴 수 있는 것과 잴 수 없는 것**을 같은 표에 쓴다. 잴 수 없는 이유는 라벨 정의에서 나온다.
+Put **what can and cannot be measured** with this data's labels in the same table. The reason something cannot be measured comes from the label definition.
 
 | 질문 | 가능 여부 | 근거 |
 |---|---|---|
 | 상태 변화가 끝난 시점 | 가능 | `end_state` 구간 시작 |
 | 끝 상태가 지속되는 시간 | 불가 | end 구간 끝이 clip 경계에 잘린다 (직접 확인 57.3%) |
 
-### 2.3 구축 단계 표
+### 2.3 Construction steps table
 
-`| 단계 | 도구 | 설정 | 출력 |`. 단계마다 남은 수를 적는다(예: 10,706 → 986 → 713).
+`| 단계 | 도구 | 설정 | 출력 |`. For each step, write the number remaining (e.g. 10,706 → 986 → 713).
 
-### 2.4 주석 파일 구조
+### 2.4 Annotation file structure
 
-- 파일 표: `| 파일 | 내용 | 크기 |`
-- 필드 표: `| 필드 | 의미 | 예 |`
-- 원문 행: 공개 파일에서 **한 행을 그대로** 코드 블록에 옮기고 파일 경로와 확인 날짜를 단다. 한 행으로 구조가 보이지 않으면(예: 초마다 한 행) 같은 파일을 구간으로 묶은 요약을 바로 아래에 덧붙인다. 파일을 열 수 없었으면 "원문 행 확인 못 함"과 이유를 쓴다.
+- File table: `| 파일 | 내용 | 크기 |`
+- Field table: `| 필드 | 의미 | 예 |`
+- Source row: copy **one row verbatim** from the public file into a code block, and add the file path and the date checked. If one row does not show the structure (e.g. one row per second), add right below it a summary of the same file grouped into segments. If the file could not be opened, write "원문 행 확인 못 함" (source row not checked) and the reason.
 
-### 2.5 관심 범주 비중
+### 2.5 Share of categories of interest
 
-노트의 주제와 관련된 행동·물체 범주(예: 칼로 자르기, 조립 단계, 위험 행동)가 데이터에서 차지하는 수와 비율을 쓴다. 범주가 정해져 있지 않으면 `site/config.json` topics와 가장 가까운 범주를 고르고 고른 이유를 한 줄 쓴다. 원문 라벨을 묶었으면 "(묶음은 노트 작성자 기준)"을 붙이고 묶음에 넣은 라벨을 모두 적는다. 절 제목은 범주 이름으로 쓴다("## 5. 자르기 계열").
+Give the count and share in the data of the action or object categories related to the note's topic (e.g. cutting with a knife, assembly steps, risky actions). If the categories are not fixed, pick the categories closest to the `site/config.json` topics and write one line on why you picked them. If you grouped source labels, add "(묶음은 노트 작성자 기준)" (grouping by the note author) and list every label put in the group. Use the category name as the section title ("## 5. 자르기 계열").
 
-### 2.6 예시 표
+### 2.6 Examples table
 
 | 예시 | 링크 | 대응 주석 |
 |---|---|---|
 | 공식 데모 | YouTube·mp4·GIF URL (없으면 "공식 데모 없음"과 확인한 곳) | – |
 | 2.4의 원문 행 | 그 행의 영상 URL(시작 시각 포함) | 행 id |
 
-영상 내용 설명을 파일 이름에서 추정했으면 "(파일 이름 기준)"을 붙인다. 링크가 살아 있는지 확인하지 못했으면 그렇게 쓴다.
+If a description of a video's content was inferred from the file name, add "(파일 이름 기준)" (based on file name). If you could not confirm that a link is live, say so.
 
-### 2.7 접근·보존 표
+### 2.7 Access and preservation table
 
 | 항목 | 내용 |
 |---|---|
@@ -128,50 +130,50 @@ tags: ["dataset"]
 | 용량 | 영상·주석 각각 (HEAD 요청 등으로 확인한 값과 방법) |
 | 보존 위험 | YouTube ID 기반이면 링크 소실, 테스트 라벨 비공개 등 |
 
-### 2.8 계보
+### 2.8 Lineage
 
-원천 → 이 데이터셋 → 파생을 한 줄로 쓰고(`HowTo100M → HowToChange → WhereToChange, OSCBench`), 볼트에 노트가 있는 데이터셋마다 무엇을 가져가거나 넘겨줬는지 한 줄씩 쓴다. 원천·파생 노트의 "노트에서의 사용" 표와 서로 맞아야 한다.
+Write source → this dataset → derivatives on one line (`HowTo100M → HowToChange → WhereToChange, OSCBench`), then, for each dataset that has a note in the vault, one line on what it took from or passed to this dataset. This must agree with the "노트에서의 사용" tables of the source and derivative notes.
 
-## 3. 직접 세기
+## 3. Counting it yourself
 
-논문 수치와 공개 파일 수치는 자주 다르다. 주석 파일을 직접 세어 4장에 `| 항목 | 논문 | 공개 파일 |` 표로 나란히 쓴다.
+Paper numbers and public file numbers often differ. Count the annotation files yourself and put them side by side in chapter 4 as a `| 항목 | 논문 | 공개 파일 |` table.
 
-- 받는 것은 **텍스트 주석 파일만**이다. 영상, 마스크 묶음은 받지 않는다.
-- 받기 전에 크기를 확인한다. 로그인·신청 없이 공개된 20 MB 이하 텍스트 주석 파일은 따로 확인받지 않고 받는다(`dataset-note`의 다운로드 확인 규칙의 예외). 받은 파일 이름과 크기는 보고에 적는다.
-- 20 MB를 넘거나 신청·로그인이 필요한 파일은 받지 않고 사람에게 크기와 출처를 알린다.
-- 받은 파일은 작업용 임시 폴더의 빈 하위 폴더에 두고, 읽는 스크립트는 다른 폴더에 둔다. Python은 `python3 -I`로 실행한다.
-- 센 수치마다 `(직접 확인: <파일>, <조건>, YYYY-MM-DD)`을 붙인다.
-- 논문과 다르면 `> [!warning]`으로 두 값과 가능한 이유를 쓴다. 이유를 확인하지 못했으면 그렇게 쓴다.
+- Download **text annotation files only**. Do not download videos or mask bundles.
+- Check the size before downloading. Text annotation files of 20 MB or less that are public without login or application are downloaded without separate confirmation (an exception to the download confirmation rule in `dataset-note`). Put the names and sizes of downloaded files in the report.
+- Do not download files over 20 MB or files that need an application or login; tell the person the size and source.
+- Put downloaded files in an empty subfolder of a temporary working folder, and keep the scripts that read them in a different folder. Run Python with `python3 -I`.
+- Add `(직접 확인: <파일>, <조건>, YYYY-MM-DD)` to every counted number.
+- If it differs from the paper, use `> [!warning]` to give both values and possible reasons. If you could not confirm the reason, say so.
 
-## 4. 활용 절
+## 4. Uses section
 
-- 이 데이터로 할 수 있는 학습·평가 설계를 3~6줄로 쓴다. 줄마다 `(노트 작성자 의견)`을 붙인다.
-- 설계마다 쓸 수 있는 clip 수처럼 직접 센 수치를 붙인다("initial·end 모두 있는 novel clip 371개").
+- Write 3–6 lines of training or evaluation designs this data makes possible. Add `(노트 작성자 의견)` (note author's opinion) to every line.
+- Attach self-counted numbers to each design, such as the number of usable clips ("initial·end 모두 있는 novel clip 371개").
 
-## 5. 표와 check
+## 5. Tables and check
 
-- 통계·개수 표는 지표 방향이 없으므로 `epoche check`의 ↑/↓ WARN이 남는다. 결과 표가 아니면 화살표를 붙이지 않고 보고에 그 WARN 목록을 적는다.
-- 구축 논문의 결과 표(Table N)를 옮길 때는 `deep-note`의 "원문 표 옮기기"를 따른다. 데이터셋 노트에는 이 데이터셋 열만 옮겨도 되며, 뺀 열은 표 아래에 적는다.
+- Statistics and count tables have no metric direction, so `epoche check`'s ↑/↓ WARN remains. Unless it is a results table, do not add arrows; list those WARNs in the report.
+- When copying a results table (Table N) from the building paper, follow "원문 표 옮기기" (copying source tables) in `deep-note`. In a dataset note you may copy only this dataset's column; note the omitted columns below the table.
 
-## 6. 쓰기 순서
+## 6. Writing order
 
-1. example.md를 읽고, 구축 논문 원문(`sources/<arxiv>/text.md`)이나 구축 논문 딥노트를 끝까지 읽는다.
-2. 공식 저장소 README와 주석 파일 목록을 확인하고, 받을 파일의 크기를 본다(3장).
-3. 2장 골격을 위에서부터 채운다. 직접 센 수치를 4·5·9장에 넣는다.
-4. 그림을 고르고 열어 본 뒤 링크한다. 원문 블록을 넣고 PDF에서 문장을 확인한다.
-5. `python3 epoche/epoche.py check <노트>`가 ERROR 없이 끝날 때까지 고친다.
-6. `dataset-note` 5장 "한 번에 고칠 것"을 한다: 데이터셋 목록, 원천·파생 노트의 사용 표, 비교 노트. 기존 노트는 바뀔 내용을 먼저 보여 준다.
+1. Read example.md, then read the building paper's source (`sources/<arxiv>/text.md`) or the building paper's deep note to the end.
+2. Check the official repository README and the list of annotation files, and look at the size of the files to download (chapter 3).
+3. Fill the chapter 2 skeleton from the top. Put self-counted numbers in sections 4, 5, and 9.
+4. Pick figures, open them, then link them. Insert source blocks and check the sentences against the PDF.
+5. Fix the note until `python3 epoche/epoche.py check <노트>` finishes with no ERROR.
+6. Do chapter 5 of `dataset-note`, "What to update together": the dataset index, the usage tables of the source and derivative notes, comparison notes. For existing notes, show what will change first.
 
-## 7. 보고
+## 7. Report
 
-- 만든·바꾼 파일 목록
-- example의 절 목록과 내 노트의 절 목록을 나란히 (`deep-note`의 표 목록 보고는 하지 않는다). 2장 필수 절과 2.1·2.7 표 항목 중 "기술 없음"으로 둔 것과 이유
-- 직접 센 수치와 방법, 받은 파일과 크기
-- 남은 WARN과 이유, 확인하지 못한 것
+- List of files created or changed
+- The example's section list and your note's section list side by side (do not do the table-list report from `deep-note`). Which required sections from chapter 2 and which table rows in 2.1 and 2.7 were left as "기술 없음" (not described), and why
+- Self-counted numbers and how they were counted, downloaded files and their sizes
+- Remaining WARNs and why, and anything not confirmed
 
-## 8. 하지 않는 것
+## 8. What not to do
 
-- 영상·마스크 원본을 받지 않는다. 받은 주석 파일을 저장소에 넣지 않는다.
-- 논문 딥노트의 방법·실험 해설을 다시 쓰지 않는다. 링크한다.
-- 파일 이름이나 기억으로 통계를 지어내지 않는다. 그림에서 읽은 값은 "근사값(Fig. N에서 환산)"으로 표시한다.
-- 사내 자료, 회사 관점의 평가를 넣지 않는다.
+- Do not download raw videos or masks. Do not put downloaded annotation files in the repository.
+- Do not rewrite the method and experiment explanations from the paper deep note. Link to it.
+- Do not make up statistics from file names or memory. Mark values read off a figure as "근사값(Fig. N에서 환산)" (approximate, converted from Fig. N).
+- Do not include internal company material or company-perspective evaluations.

@@ -1,52 +1,54 @@
 ---
 name: link-notes
-description: 볼트의 논문·데이터셋·서베이 노트를 서로 잇고 함께 갱신할 때 쓴다. 노트 사이 관계 필드(builds_on, compares_with, related, datasets)의 뜻, 새 노트를 넣은 뒤 같이 고칠 노트 목록, 관계 점검 방법을 정한다.
+description: Use when linking the vault's paper, dataset, and survey notes to each other and updating them together. It defines what the relation fields between notes (builds_on, compares_with, related, datasets) mean, which notes to update together after adding a new note, and how to check the relations.
 ---
 
-# 노트 잇기 (link-notes)
+# Linking notes (link-notes)
 
-노트를 지식으로 쓰려면 노트 사이 관계가 **정해진 이름**으로 남아 있어야 한다. 그래야 Obsidian 그래프·백링크·Dataview, 그리고 다음에 노트를 읽는 AI가 같은 뜻으로 따라갈 수 있다.
+For notes to work as knowledge, the relations between them must be recorded under **fixed names**. Only then can Obsidian's graph, backlinks, and Dataview, as well as the next AI that reads the notes, follow them with the same meaning.
 
-## 1. 관계 필드
+**Output language:** the notes are in Korean. Refer to their sections by the exact Korean names given below ("관계", "다른 노트와의 관계", `## 내 메모`); field names stay in English as given.
 
-논문 노트 머리말에 둔다. 값은 위키링크 목록이다: `builds_on: ["[[01-abc]]"]`.
+## 1. Relation fields
 
-| 필드 | 뜻 | 넣는 기준 |
+Put them in the paper note's frontmatter. The value is a list of wikilinks: `builds_on: ["[[01-abc]]"]`.
+
+| Field | Meaning | When to add |
 |---|---|---|
-| `builds_on` | 이 논문이 직접 확장하거나 구성 요소로 가져온 방법 | 논문 본문이 "우리는 X를 기반으로/확장해" 라고 쓴 경우 |
-| `compares_with` | 실험에서 기준선으로 비교한 방법 | 결과 표에 행으로 있는 경우 |
-| `related` | 같은 문제를 다른 방식으로 푼 연구 | 논문이 인용하지 않아도 된다. 작성자 판단 |
-| `datasets` | 학습·평가·구축·원천으로 쓴 데이터셋 | 데이터셋 노트가 있는 것만. `dataset-note` 규칙의 표기 |
+| `builds_on` | A method this paper directly extends or takes in as a component | When the paper's text says "we build on / extend X" |
+| `compares_with` | A method compared against as a baseline in the experiments | When it appears as a row in a results table |
+| `related` | Work that solves the same problem in a different way | The paper does not have to cite it. The writer's judgment |
+| `datasets` | Datasets used for training, evaluation, construction, or as a source | Only those that have a dataset note. Use the naming from the `dataset-note` rules |
 
-- 볼트에 노트가 있는 것만 넣는다. 노트가 없는 논문은 본문 "관계" 절에 이름과 링크로 적는다.
-- 관계 **필드**는 새 노트 쪽에만 적는다. 반대 방향(누가 나를 확장했나)은 백링크로 본다. 양쪽 필드에 적으면 어긋나기 쉽다. 설명 문장은 2장대로 상대 노트에도 한 줄 단다.
-- 필드에 넣은 관계마다 본문 "관계" 절(또는 deep-note의 "다른 노트와의 관계")에 **무엇이 같고 다른지** 한 줄을 쓴다. 필드만 있고 설명이 없으면 안 된다.
+- Add only items that have a note in the vault. For papers without a note, write the name and link in the body's "관계" (relations) section.
+- Write relation **fields** only on the new note's side. The reverse direction (who extended me) is seen through backlinks. Writing the fields on both sides makes them drift apart easily. The explanatory sentence, per section 2, also gets one line in the other note.
+- For each relation put in a field, write one line in the body's "관계" section (or "다른 노트와의 관계" in a deep-note) on **what is the same and what is different**. A field without an explanation is not allowed.
 
-## 2. 함께 고치기
+## 2. Updating together
 
-새 노트 하나를 넣으면 다음을 확인한다. 해당 없는 줄은 건너뛴다.
+When you add one new note, check the following. Skip rows that do not apply.
 
-| 새로 생긴 것 | 함께 고칠 노트 | 무엇을 |
+| What is new | Notes to update together | What to update |
 |---|---|---|
-| 논문 노트 | 같은 주제의 `00-survey.md` | 정리된 노트 줄, 분류표, 읽을 순서 표(상태), 비교표 |
-| 논문 노트 | 데이터셋 노트·목록 | `dataset-note` 5장 체크 |
-| 논문 노트 | `related`/`builds_on`에 넣은 노트 | 상대 노트의 "관계" 절에 한 줄 (상대가 deep 노트면 "다른 노트와의 관계") |
-| 논문 노트 | 받은함 노트 | deep 노트를 썼다면 `deep: [[…]]`, `status` |
-| 데이터셋 노트 | 데이터셋 목록 | 행 추가 |
-| 제품 | 제품 목록, 서베이 5장 | 요약 표 행, 제품별 절 |
+| Paper note | `00-survey.md` of the same topic | Summarized-notes line, taxonomy table, reading-order table (status), comparison table |
+| Paper note | Dataset notes and index | The `dataset-note` section 5 checklist |
+| Paper note | Notes put in `related`/`builds_on` | One line in the other note's "관계" section ("다른 노트와의 관계" if the other note is a deep note) |
+| Paper note | Inbox note | If you wrote a deep note, `deep: [[…]]` and `status` |
+| Dataset note | Dataset index | Add a row |
+| Product | Product list, survey section 5 | Row in the summary table, per-product section |
 
-다 끝나면 이번에 **새로 만든 파일**과 **바꾼 파일**을 나눠 목록으로 보고한다.
+When everything is done, report the **newly created files** and the **changed files** as separate lists.
 
-## 3. 바꾸기 전에
+## 3. Before changing
 
-- 기존 노트를 바꿀 때는 바뀔 부분을 먼저 보여 주고 확인받는다(바뀌기 전/후 몇 줄).
-- 되돌릴 수 있게 한다: 볼트가 git이면 커밋을 나눠 하고, 아니면 바꾸기 전 파일을 `.backup/YYYY-MM-DD/`에 복사해 둔다.
-- 원문 인용 블록(`> [!quote]-`)과 사람이 쓴 칸(`## 내 메모`, `summary_by: me`)은 고치지 않는다.
-- 동기화 도구의 충돌 파일(`.sync-conflict`, `(conflicted copy)` 등)이 보이면 고치지 말고 알린다.
+- When changing an existing note, show the parts that will change first and get confirmation (a few lines before/after).
+- Make changes reversible: if the vault is a git repository, split the changes into separate commits; otherwise copy the files before changing them into `.backup/YYYY-MM-DD/`.
+- Do not edit source quote blocks (`> [!quote]-`) or fields written by a person (`## 내 메모`, `summary_by: me`).
+- If you see conflict files from a sync tool (`.sync-conflict`, `(conflicted copy)`, etc.), do not edit them; report them.
 
-## 4. 점검
+## 4. Checking
 
-가끔 관계가 맞는지 본다. Obsidian에 Dataview가 있으면:
+Occasionally check that the relations are correct. If Obsidian has Dataview:
 
 ````markdown
 ```dataview
@@ -56,5 +58,5 @@ WHERE !datasets
 ```
 ````
 
-- 데이터셋 필드가 빈 논문 노트, 아무 노트에서도 링크되지 않는 데이터셋 노트, 서베이 읽을 순서 표에 없는 논문 노트를 찾는다.
-- 깨진 위키링크(파일 이름이 바뀐 경우)는 링크를 고치지 말고 먼저 알린다. 파일 이름을 되돌리는 게 맞을 수 있다.
+- Look for paper notes with an empty datasets field, dataset notes not linked from any note, and paper notes missing from the survey's reading-order table.
+- For broken wikilinks (when a file was renamed), do not fix the link; report it first. Reverting the file name may be the right fix.

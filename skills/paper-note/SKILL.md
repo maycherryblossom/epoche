@@ -1,53 +1,55 @@
 ---
 name: paper-note
-description: 받은함에 담긴 논문 노트(epoche add나 사이트의 "받은함에 담기"로 생긴 노트)를 읽을 만한 정리 노트로 채울 때 쓴다. 한 줄, 요약, 핵심 표, 데이터셋, 다른 노트와의 관계를 채운다. 사이트용 짧은 요약보다 자세하고, deep-note보다 가볍다.
+description: Use when filling a paper note in the inbox (a note created by epoche add or by the site's "받은함에 담기" button) into a readable summary note. Fills the one-liner, summary, key-facts table, datasets, and relations to other notes. More detailed than the site's short summary, lighter than deep-note.
 ---
 
-# 논문 정리 노트 (paper-note)
+# Paper summary note (paper-note)
 
-논문 노트에는 세 단계가 있다. 이 skill은 가운데 단계다.
+Paper notes have three levels. This skill is the middle one.
 
-| 단계 | 어디에 | 분량 | skill |
+| Level | Where | Length | skill |
 |---|---|---|---|
-| 짧은 요약 | 사이트 (`papers-etc.json`) | 3~5문장 | `write-summary` |
-| **정리 노트** | 볼트 받은함 노트 | 한 화면 반 | **`paper-note`** |
-| 깊게 읽기 | 볼트 주제 폴더 | 절별 해설, 그림, 원문 인용 | `deep-note` |
+| Short summary | Site (`papers-etc.json`) | 3–5 sentences | `write-summary` |
+| **Summary note** | Vault inbox note | About one and a half screens | **`paper-note`** |
+| Deep reading | Vault topic folder | Section-by-section commentary, figures, source quotes | `deep-note` |
 
-목표는 논문을 다시 열지 않고도 "무엇을, 어떻게, 무엇으로 평가해, 얼마나 나왔고, 무엇과 이어지는지"를 알 수 있게 하는 것이다.
+The goal is that the reader can tell "what, how, evaluated on what, how well, and what it connects to" without reopening the paper.
 
-## 0. 입력과 출력
+Write the note itself in Korean (평서문, ~다 체), following `write-summary`.
 
-- 입력: 받은함 노트 하나(`<papers>/<arxiv>.md`, 머리말에 `arxiv`, `title`, `url`이 있다). `<papers>`는 `epoche/epoche.toml`의 `vault`/`papers_folder`다.
-- **먼저 [example.md](example.md)를 읽는다.** 분량, 문체, 표 칸을 채우는 정도를 이 예시에 맞춘다.
-  - 보고에 example의 "핵심 정리" 표에서 칸마다 몇 개의 구체 값(수치, 모델명, 데이터 규모)이 들어 있는지 적고, 내 노트의 칸을 같은 기준으로 비교한다. 예시보다 값이 적은 칸은 다시 채운다.
-- 원문: 웹을 직접 열지 말고 먼저 로컬 사본을 받는다.
+## 0. Input and output
+
+- Input: one inbox note (`<papers>/<arxiv>.md`, with `arxiv`, `title`, `url` in the frontmatter). `<papers>` is `vault`/`papers_folder` in `epoche/epoche.toml`.
+- **Read [example.md](example.md) first.** Match its length, style, and how fully it fills the table cells.
+  - In your report, write down how many concrete values (numbers, model names, data scale) each cell of the example's "핵심 정리" table contains, and compare your note's cells by the same standard. Refill any cell that has fewer values than the example.
+- Source: do not open the web directly; get a local copy first.
   ```bash
   python3 epoche/epoche.py fetch <arxiv>     # sources/<arxiv>/ 에 text.md, figures.md, status.json
   ```
-  `status.json`의 `text`가 `html`이나 `pdf`면 **`text.md`를 처음부터 끝까지 읽고** 쓴다(초록만 보고 쓰지 않는다). 실험 설정·결과 수치·한계는 본문 뒤쪽(Evaluation, Discussion, Conclusion)에 있다.
-  명령을 실행할 수 없거나 `text`가 `none`이면 `https://arxiv.org/html/<id>`를 연다. 그래도 본문을 못 읽으면 초록에 있는 것만 쓰고 요약 끝에 "본문 미확인"을 단다.
-- 출력: 같은 노트의 빈 칸과 머리말 필드. 노트를 새로 만들지 않는다.
-- 사람이 이미 쓴 칸(`summary_by: me`, `## 내 메모`)은 건드리지 않는다.
+  If `text` in `status.json` is `html` or `pdf`, **read `text.md` from start to finish** before writing (do not write from the abstract alone). Experimental setup, result numbers, and limitations are in the later part of the text (Evaluation, Discussion, Conclusion).
+  If you cannot run the command or `text` is `none`, open `https://arxiv.org/html/<id>`. If you still cannot read the full text, write only what is in the abstract and add "본문 미확인" at the end of the summary.
+- Output: the empty sections and frontmatter fields of the same note. Do not create a new note.
+- Do not touch sections a person already wrote (`summary_by: me`, `## 내 메모`).
 
-## 1. 채우는 칸
+## 1. What to fill
 
-### 머리말
+### Frontmatter
 
-| 필드 | 채우는 법 |
+| Field | How to fill |
 |---|---|
-| `hook` | `write-summary`의 hook 규칙 (25자 안팎 명사구) |
-| `datasets` | 쓰거나 만든 데이터셋 중 **데이터셋 노트가 있는 것**(이번에 만든 것 포함). `["[[EgoExo4D]]", "[[COIN]]"]`. 노트를 만들지는 `dataset-note` 1장으로 정하고, 노트가 없는 데이터셋은 본문 "데이터셋" 절에만 적는다 |
-| `builds_on` | 이 논문이 직접 확장하거나 그대로 가져온 방법 중 **볼트에 노트가 있는 것** |
-| `compares_with` | 실험에서 기준선으로 비교한 방법 중 볼트에 노트가 있는 것 |
-| `related` | 같은 문제를 다른 방식으로 푼 볼트의 노트 (논문이 인용하지 않아도 된다) |
-| `topic` | 볼트의 주제 폴더 이름. 이미 있으면 그대로 둔다. 비어 있으면 서베이가 있는 주제 중 맞는 것, 없으면 비워 두고 보고에 적는다 |
-| `themes` | `site/config.json`의 `topics` 중 닿는 것의 `id` 목록: `["P1", "P2"]`. 본문 "왜 볼 만한가"와 맞춘다 |
-| `status` | 다 채우면 `read` |
+| `hook` | The hook rule from `write-summary` (noun phrase of about 25 characters) |
+| `datasets` | Datasets used or built **that have a dataset note** (including ones created this time). `["[[EgoExo4D]]", "[[COIN]]"]`. Decide whether to create a note using chapter 1 of `dataset-note`; datasets without a note go only in the body's "데이터셋" section |
+| `builds_on` | Methods this paper directly extends or takes over as-is **that have a note in the vault** |
+| `compares_with` | Methods compared as baselines in the experiments that have a note in the vault |
+| `related` | Vault notes that solve the same problem in a different way (the paper does not need to cite them) |
+| `topic` | Name of the vault's topic folder. If already set, leave it. If empty, pick a matching topic that has a survey; if none, leave it empty and say so in the report |
+| `themes` | List of `id`s of the `topics` in `site/config.json` that it touches: `["P1", "P2"]`. Keep consistent with the body's "왜 볼 만한가" |
+| `status` | `read` once everything is filled |
 | `summary_by` | `ai` |
 
-관계 필드는 `link-notes` skill의 정의를 따른다. 볼트에 노트가 없는 논문은 관계 필드에 넣지 않고 본문 "관계" 절에 이름과 링크로만 적는다.
+Relation fields follow the definitions in the `link-notes` skill. Papers that have no note in the vault do not go in relation fields; write them only by name and link in the body's "관계" section.
 
-### 본문
+### Body
 
 ```markdown
 ## 한 줄
@@ -83,35 +85,35 @@ description: 받은함에 담긴 논문 노트(epoche add나 사이트의 "받�
 <site/config.json의 topics 중 어디에 닿는지 1~3줄. 추정은 (노트 작성자 의견)>
 ```
 
-## 2. 쓰기 규칙
+## 2. Writing rules
 
-- 요약 길이는 세어서 맞춘다: `python3 -c "import sys;print(len(sys.stdin.read().strip()))" < 요약.txt` 같은 방법으로 확인한다.
+- Count the summary length to fit it: check with something like `python3 -c "import sys;print(len(sys.stdin.read().strip()))" < 요약.txt`.
 
-- 말투, 수치 표기, 주장 주체 표시는 `write-summary`를 따른다. 초록 문장을 옮기거나 그대로 번역하지 않는다.
-- 전문 용어는 영어 그대로 둔다(world model, plan state, false positive).
-- 표의 수치는 논문 표·본문에 있는 그대로 쓴다. 반올림하거나 계산해서 새 수치를 만들지 않는다. 계산했다면 "(계산)"을 붙인다.
-- "주요 결과" 칸에 넣을 비교가 3개를 넘으면 핵심 정리 표 아래에 `### 주요 결과 (Table N, p. N)` 표를 두고 원문 결과 표를 옮긴다. 행·열을 빼지 않고 수치를 그대로 쓰는 규칙은 `deep-note` 4장 "원문 표 옮기기"를 따른다.
-- 칸에는 구체 값을 쓴다. "향상", "우수", "좋음"만 있는 칸은 쓰지 않는다(`epoche check`가 WARN).
-- 저자의 해석과 작성자의 해석을 나눈다. 작성자 해석은 `(노트 작성자 의견)`.
-- 학회명은 `venue_verified: true`일 때만 쓴다. 아니면 arXiv로 둔다.
+- Tone, number formatting, and marking who made a claim follow `write-summary`. Do not copy or directly translate abstract sentences.
+- Keep technical terms in English (world model, plan state, false positive).
+- Write numbers in the table exactly as they appear in the paper's tables and text. Do not round or compute to create new numbers. If you did compute one, add "(계산)".
+- If the "주요 결과" cell would hold more than 3 comparisons, put a `### 주요 결과 (Table N, p. N)` table below the key-facts table and copy over the source results table. The rules for not dropping rows or columns and writing numbers as-is follow chapter 4 of `deep-note`, "원문 표 옮기기" (copying source tables).
+- Write concrete values in cells. Do not write cells that contain only "향상", "우수", "좋음" (`epoche check` gives a WARN).
+- Separate the authors' interpretation from the note writer's. Mark the note writer's interpretation with `(노트 작성자 의견)`.
+- Write a venue name only when `venue_verified: true`. Otherwise leave it as arXiv.
 
-## 3. 검사
+## 3. Check
 
 ```bash
 python3 epoche/epoche.py check <노트 경로>
 ```
 
-ERROR가 0이 될 때까지 고친다. WARN은 하나씩 보고 이유가 있으면 둔다. 검사는 형식·분량·금지 표현만 본다. 내용은 아래를 스스로 확인한다.
+Fix until ERROR is 0. Review each WARN and keep it if there is a reason. The check looks only at format, length, and banned expressions. Check the content yourself against the list below.
 
-- [ ] 요약에 기존 한계, 방법이 작동하는 순서, 실험 설정(데이터·규모·비교 대상), 결과 수치가 모두 있다
-- [ ] 표의 수치가 `text.md`에 실제로 있다
-- [ ] 결과 표를 옮겼다면 행·열 수가 원문 표와 같다(뺀 것은 표 아래에 적었다)
-- [ ] 저자 주장과 (노트 작성자 의견)이 나뉘어 있다
+- [ ] The summary has the existing limitation, the order in which the method works, the experimental setup (data, scale, baselines), and the result numbers
+- [ ] The numbers in the table actually appear in `text.md`
+- [ ] If you copied a results table, it has the same number of rows and columns as the source table (anything dropped is noted below the table)
+- [ ] Author claims and (노트 작성자 의견) are kept apart
 
-명령을 실행할 수 없는 에이전트는 위 목록과 `write-summary` 4장 목록으로 대신 확인한다.
+Agents that cannot run commands check against the list above and the list in chapter 4 of `write-summary` instead.
 
-## 4. 끝나고 할 일
+## 4. After finishing
 
-1. 새 데이터셋이 나왔으면 `dataset-note` skill로 데이터셋 노트와 목록을 갱신한다.
-2. `link-notes` skill의 "함께 고치기" 목록을 따라 관계된 노트를 갱신한다.
-3. 볼트의 **기존** 노트를 바꿀 때는 바뀔 내용을 먼저 보여 주고 확인받는다. 새로 만든 파일은 목록으로 알린다.
+1. If a new dataset came up, update the dataset notes and index with the `dataset-note` skill.
+2. Update related notes following the "함께 고치기" (update together) list in the `link-notes` skill.
+3. When changing **existing** notes in the vault, show the changes first and get confirmation. Report newly created files as a list.
