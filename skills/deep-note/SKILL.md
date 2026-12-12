@@ -21,7 +21,7 @@ Write the note itself in Korean (평서문, ~다 체), as chapter 3 requires. So
   - `NN` is the sequence number within the topic folder (starting at 01). The survey is `00-survey.md`
   - The PDF goes to `<papers>/<topic>/pdf/NN-<이름>.pdf`, figures to `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
   - The PDF file name must be unique within the vault (source links find the PDF by file name)
-- If there is an inbox note, put `[[NN-이름]]` in its `deep:` and set its `status` to `deep`. When finished, both are `done`
+- If there is an inbox note, put `[[NN-이름]]` in its `deep:` and set its `status` to `deep`. When the deep note is finished, set `status` to `done` in both the inbox note and the deep note
 
 ## 1. Frontmatter
 
