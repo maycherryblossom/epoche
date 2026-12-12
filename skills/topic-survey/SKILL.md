@@ -11,7 +11,7 @@ Once paper notes pile up, the individual notes alone do not show "how this field
 
 ## 0. Location and scope
 
-- `<papers>/<주제>/00-survey.md`. One per topic folder.
+- `<papers>/<topic>/00-survey.md`. One per topic folder.
 - Matching topics to `topics` in `site/config.json` makes it easy to move between the site and the vault (not required).
 - Write the survey scope (conferences, years, whether products are included) at the top. Anything outside the scope is "범위 밖" ("out of scope"), not "찾지 못했다" ("not found").
 
@@ -92,6 +92,6 @@ If there are several products or startups, collect them in a single `<papers>/Pr
 
 ## 4. Updating
 
-- When a new paper note comes into this topic: update the summarized-notes line, the taxonomy table, the reading-order table, and the comparison table.
+- When a new paper note comes into this topic: update the "정리된 노트:" line, the taxonomy table, the reading-order table, and the comparison table.
 - Reflect the update date in the frontmatter `date`.
 - When changing an existing survey, show the changes first and get confirmation.

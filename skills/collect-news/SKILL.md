@@ -39,7 +39,7 @@ Prefer posts that describe something a real person did. Notable experiences from
 
 1. Read both files first and check which urls and events are already there.
 2. Search by rotating through `sources` and `keywords`. Do not rely on one aggregator site.
-   - Hacker News: `https://hn.algolia.com/api/v1/search_by_date?query=<검색어>&tags=story&numericFilters=created_at_i><N일 전 unix>,points>30` (also `tags=ask_hn`, `show_hn`). Comments are at `news.ycombinator.com/item?id=...`
+   - Hacker News: `https://hn.algolia.com/api/v1/search_by_date?query=<query>&tags=story&numericFilters=created_at_i><unix time N days ago>,points>30` (also `tags=ask_hn`, `show_hn`). Comments are at `news.ycombinator.com/item?id=...`
    - GeekNews: `https://news.hada.io/`
    - For sites that do not open (e.g. Reddit), use only what is actually visible in search results, and do not get around blocks.
 3. Only items from the last `days` days. The same event appears only once across both files.

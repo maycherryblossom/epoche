@@ -5,7 +5,7 @@ description: Use when writing an in-depth Obsidian note on a single dataset (lab
 
 # Dataset deep-reading note (dataset-deep-note)
 
-**Output language: the note is written in Korean. Section titles and fixed phrases in the skeleton and tables below are used exactly as written.**
+**Output language: the note is written in Korean. Section titles keep the Korean wording of the skeleton (a subtitle or a §/Table reference may be appended, as in example.md; section 5 takes the category name). Fixed phrases are used exactly as written.**
 
 Use this when the short note from `dataset-note` (one-line description, info table, characteristics, usage table) is not enough. Where a paper deep note (`deep-note`) answers "what did this paper do?", a dataset deep note answers **"what can be measured with this data, what do the actual files look like, and what is needed to get and use it?"**
 
@@ -161,7 +161,7 @@ Paper numbers and public file numbers often differ. Count the annotation files y
 2. Check the official repository README and the list of annotation files, and look at the size of the files to download (chapter 3).
 3. Fill the chapter 2 skeleton from the top. Put self-counted numbers in sections 4, 5, and 9.
 4. Pick figures, open them, then link them. Insert source blocks and check the sentences against the PDF.
-5. Fix the note until `python3 epoche/epoche.py check <노트>` finishes with no ERROR.
+5. Fix the note until `python3 epoche/epoche.py check <note>` finishes with no ERROR.
 6. Do chapter 5 of `dataset-note`, "What to update together": the dataset index, the usage tables of the source and derivative notes, comparison notes. For existing notes, show what will change first.
 
 ## 7. Report

@@ -40,7 +40,7 @@ Copy the frontmatter of [example.md](example.md) (from `marp: true` to the end o
 
 | Section | Slides | Content |
 |---|---|---|
-| (title slide) | 1 slide | Short name, original title, authors · affiliations · arXiv IDv (YYYY-MM), **Task** in 1–2 lines, **Outline** in one line |
+| (title slide) | 1 slide | Short name, original title, authors · affiliations · arXiv ID with version, e.g. 2605.24526v1 (YYYY-MM), **Task** in 1–2 lines, **Outline** in one line |
 | Background | 4–10 slides | Task definition → the benchmarks used (what they contain and how they were built, with original figures/tables) → evaluation method and metrics (what is counted, according to the official code) → previously reported performance (tables from the original papers; for the latest results, state the cited source and version) → where existing approaches fail (with numbers) |
 | Method | divider + 3–5 slides | One slide on the overall architecture → one slide per component → what it controls and what it doesn't, cost |
 | Results | divider + 2–3 slides | Main results, metrics that did not improve |
@@ -59,7 +59,7 @@ Copy the frontmatter of [example.md](example.md) (from `marp: true` to the end o
   ## <span class="sec">Method:</span> Paired negatives
   ## <span class="sec">Ablation:</span> Clean cuts false alarms, notdone delays confirmation
   ```
-  Section names to use: `Background`, `Method`, `Results`, `Ablation`, `Analysis`, `Discussion`. Limitations and Takeaways slides use the title as is.
+  Section names to use: `Background`, `Method`, `Results`, `Ablation`, `Analysis`, `Discussion`. Limitations and Takeaways slides are titled just "Limitations" / "Takeaways", with no section-name prefix.
 - After the section name, write the slide's **question or claim** in English. Take the wording from the paper as is: `A timer beats every published model`, `Does it actually look at the video?`.
 - Do not use titles whose meaning gets blurred by translating them into Korean. Revised examples:
 
@@ -89,7 +89,7 @@ Copy the frontmatter of [example.md](example.md) (from `marp: true` to the end o
 
 - Use the "~함" style (Korean sentences ending in the nominal "~함" form). One point per bullet.
 - Keep technical terms in English: per-step protocol, anchor, time stamp, frontier, false alarm, paired negative.
-- **Do not translate the paper's metaphors literally into Korean and use them as the subject.** Even if the source says "the clock", do not write something like "시계가 점수를 얻는다" ("the clock earns points"); write what works and how.
+- **Do not translate the paper's metaphors literally into Korean and use them as the subject.** Even if the source says "the clock", do not write something like "시계가 점수를 얻는다" ("the clock earns points"); write what actually operates and how it operates.
 
 | 모호한 표현 | 고친 표현 |
 |---|---|
@@ -114,7 +114,7 @@ Copy the frontmatter of [example.md](example.md) (from `marp: true` to the end o
 - **Put an original figure, table, or video frame on every content slide.** Do not include tables or diagrams you made yourself. Rewriting a source paragraph as a Markdown table also counts as a table you made yourself. In that case, write it as bullets quoting the source.
 - **Include the original caption.** Put the caption below a figure and above a table (the same layout as the paper). Do not rewrite the caption; crop it from the PDF and attach it.
 - If emphasis is needed, draw a red outline box on the original figure (`fig-NN-hl.png`). Otherwise do not alter the original.
-- If a figure element really needs an explanation, squeeze short black text roughly into the **empty margin outside** the figure, and if there is something to point at, draw only a thin arrow. Leave the figure layout as is, and do not use colored boxes, speech bubbles, or highlight colors. Do not rewrite in Korean words already written in the figure (e.g., `tie / wrong / right` inside the figure). Add only information that is not in the figure (e.g., what the numbers are probabilities of). Even when you add an explanation, keep the bullets as they are.
+- If a figure element really needs an explanation, add short, plain black text (no styling) in the **empty margin outside** the figure, and if there is something to point at, draw only a thin arrow. Leave the figure layout as is, and do not use colored boxes, speech bubbles, or highlight colors. Do not rewrite in Korean words already written in the figure (e.g., `tie / wrong / right` inside the figure). Add only information that is not in the figure (e.g., what the numbers are probabilities of). Even when you add an explanation, keep the bullets as they are.
 - Use only two layouts.
   - **Figure + bullets below**: `![h:400](../figures/NN-이름/fig-02-cap.png)`. Fit it by height (`h:`). With 2 bullet lines use h:400; with 3–5 lines, around h:330.
   - **Figure on the right + bullets on the left**: `![bg right:38% fit](../figures/NN-이름/table-s12-cap.png)`. For tall tables, or when the bullets are long.

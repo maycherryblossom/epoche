@@ -28,7 +28,7 @@ When the same dataset appears in several papers, do not describe it differently 
 | Case | What to do |
 |---|---|
 | Used by 2 or more notes in the vault | Make a dataset note |
-| A dataset **built by** a paper in the vault | Make a note even if only 1 paper uses it. Link it as the "구축 논문" (building paper) |
+| A dataset **built by** a paper in the vault | Make a note even if only 1 paper uses it. Link the building paper's note in the "구축 논문" (building paper) row |
 | A dataset used as the **source** (원천) of a dataset note in the vault (re-annotated or subselected from it) | Make a note. Link the two notes to each other |
 | A benchmark used once for evaluation by only 1 paper | No note; one row in the index only |
 | The paper's own collected data (no name) | No note or index row; in the paper note, give only the size and whether it is public |

@@ -24,7 +24,7 @@ Write the note itself in Korean (평서문, ~다 체), following `write-summary`
   - In your report, write down how many concrete values (numbers, model names, data scale) each cell of the example's "핵심 정리" table contains, and compare your note's cells by the same standard. Refill any cell that has fewer values than the example.
 - Source: do not open the web directly; get a local copy first.
   ```bash
-  python3 epoche/epoche.py fetch <arxiv>     # sources/<arxiv>/ 에 text.md, figures.md, status.json
+  python3 epoche/epoche.py fetch <arxiv>     # writes text.md, figures.md, status.json to sources/<arxiv>/
   ```
   If `text` in `status.json` is `html` or `pdf`, **read `text.md` from start to finish** before writing (do not write from the abstract alone). Experimental setup, result numbers, and limitations are in the later part of the text (Evaluation, Discussion, Conclusion).
   If you cannot run the command or `text` is `none`, open `https://arxiv.org/html/<id>`. If you still cannot read the full text, write only what is in the abstract and add "본문 미확인" at the end of the summary.
@@ -115,5 +115,5 @@ Agents that cannot run commands check against the list above and the list in cha
 ## 4. After finishing
 
 1. If a new dataset came up, update the dataset notes and index with the `dataset-note` skill.
-2. Update related notes following the "함께 고치기" (update together) list in the `link-notes` skill.
+2. Update related notes following the list in section 2 "Updating together" of the `link-notes` skill.
 3. When changing **existing** notes in the vault, show the changes first and get confirmation. Report newly created files as a list.

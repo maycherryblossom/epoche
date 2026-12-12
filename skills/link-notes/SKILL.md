@@ -30,7 +30,7 @@ When you add one new note, check the following. Skip rows that do not apply.
 
 | What is new | Notes to update together | What to update |
 |---|---|---|
-| Paper note | `00-survey.md` of the same topic | Summarized-notes line, taxonomy table, reading-order table (status), comparison table |
+| Paper note | `00-survey.md` of the same topic | The "정리된 노트:" line, taxonomy table, reading-order table (status), comparison table |
 | Paper note | Dataset notes and index | The `dataset-note` section 5 checklist |
 | Paper note | Notes put in `related`/`builds_on` | One line in the other note's "관계" section ("다른 노트와의 관계" if the other note is a deep note) |
 | Paper note | Inbox note | If you wrote a deep note, `deep: [[…]]` and `status` |

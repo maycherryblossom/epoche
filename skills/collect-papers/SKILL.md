@@ -44,10 +44,10 @@ When in doubt, do not include it. For each selected paper, leave one line in the
 
 ## 3. Venue check (script)
 
-> In automated runs (`automation/collect.sh`), the agent does not run commands. The script extracts the candidates in advance, and if `v` is left as `"arXiv"`, the script checks the venue of new papers and corrects it. Below is the method for when a person runs it by hand.
+> In automated runs (`automation/collect.sh`), the agent does not run commands. The script extracts the candidates in advance, so leave `v` as `"arXiv"`; the script then checks the venue of new papers and corrects it. Below is the method for when a person runs it by hand.
 
 ```bash
-python3 epoche/epoche.py venue "정식 영문 제목" "다른 제목" …
+python3 epoche/epoche.py venue "Official English title" "Alternative title" …
 ```
 
 - If `venue` returns a result, write that venue and year (e.g. `NeurIPS 2025 poster` → `"NeurIPS 2025"`).

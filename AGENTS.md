@@ -6,7 +6,7 @@ Any AI agent that opens this repository (Claude Code, Codex, Gemini CLI, Cursor,
 
 Working rules live in `skills/<name>/SKILL.md`. They use the [Agent Skills](https://agentskills.io) format (`name` and `description` in the frontmatter), so agents that support skills find them on their own, and agents that do not can read the matching file from the table below and follow the same rules. **There is exactly one copy of the rules, in `skills/`.** The per-agent folders (`.claude/skills`, `.agents/skills`) are links to that folder.
 
-Notes, summaries and site text are written in Korean, as each skill specifies. The skill files themselves are in English.
+Notes and the site's data text (titles, summaries) are written in Korean, as each skill specifies. The skill files themselves are in English.
 
 | Request | Skill |
 |---|---|
@@ -20,10 +20,10 @@ Notes, summaries and site text are written in Korean, as each skill specifies. T
 | Dataset notes, dataset index, dataset comparisons | `skills/dataset-note/SKILL.md` |
 | In-depth note on one dataset (including counting the annotation files) | `skills/dataset-deep-note/SKILL.md` |
 | Topic survey (taxonomy, reading order, comparisons, products) | `skills/topic-survey/SKILL.md` |
-| Relations between notes, fixing related notes together, checks | `skills/link-notes/SKILL.md` |
+| Relations between notes, updating together, checks | `skills/link-notes/SKILL.md` |
 
 - All writing follows the tone, number and claim-attribution rules in `write-summary`.
-- After writing a vault note, follow "fixing related notes together" in `link-notes`.
+- After writing a vault note, follow section 2 "Updating together" in `link-notes`.
 
 ## Rules
 

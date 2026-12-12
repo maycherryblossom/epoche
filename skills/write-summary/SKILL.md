@@ -5,7 +5,7 @@ description: Use when writing or rewriting the short texts that go on the site (
 
 # Writing summaries (write-summary)
 
-These are the rules for every short text that goes on the site (paper `hook` and `s`, news and hands-on report `title` and `pts`). The collection skills (`collect-papers`, `collect-news`) only decide how to pick items; **the text is written by this file**. Paper notes follow the `paper-note` skill, and deep-reading notes follow the `deep-note` skill.
+These are the rules for every short text that goes on the site (paper `hook` and `s`, news and hands-on report `title` and `pts`). The collection skills (`collect-papers`, `collect-news`) only decide how to pick items; **write the text according to this file**. Paper notes follow the `paper-note` skill, and deep-reading notes follow the `deep-note` skill.
 
 Write the summaries themselves in Korean (평서문, ~다 체). The rules below describe how.
 

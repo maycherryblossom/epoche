@@ -33,15 +33,15 @@ type: "paper"
 arxiv: "2605.24526"
 title: "정식 영문 제목"
 published: "2026-05-23"
-venue: "arXiv"            # 확인된 경우만 학회명 (예: "UIST 2024", "IMWUT 2026")
+venue: "arXiv"            # venue name only if confirmed (e.g. "UIST 2024", "IMWUT 2026")
 venue_verified: false
 venue_source: ""          # doi:… · openreview · openalex · CVF open access
-venue_claimed: ""         # 저자 표기·외부 기록이 있으나 확인 안 된 경우
+venue_claimed: ""         # stated by the authors or an external record, but not confirmed
 license: "CC BY 4.0"
 url: "https://arxiv.org/abs/2605.24526"
 topic: "주제 폴더 이름"
 themes: []
-builds_on: []            # 관계 필드: link-notes skill 참고
+builds_on: []            # relation fields: see the link-notes skill
 compares_with: []
 related: []
 datasets: []
@@ -80,16 +80,16 @@ Keep this order. Change the content of section titles to fit the paper.
 ## 2. 기여
 ## 3. 방법 / 구조 (§N)
 ## 4. 평가 / 결과 (§N)
-## 5. 설계 논의 (§N)        ← 논문에 있을 때만
+## 5. 설계 논의 (§N)        ← only if the paper has it
 ## N. 한계와 검토 사항
-### 다른 노트와의 관계        ← 한계 절 아래 하위 절
+### 다른 노트와의 관계        ← subsection under the limitations section
 ## N+1. 관련 개념의 출처 (또는 관련 연구)
 ## 부록: 그림·표 목록
 ```
 
 - Put `---` between major sections.
 - Append the paper's section number in parentheses at the end of a section title: `## 3. 방법: Track-Forecast-Act (§3)`, `### 4.2 주요 결과 (Table 1)`.
-- If figure and table numbers differ between versions, state the reference in one line below the summary: `*그림·표 번호는 arXiv v1 PDF 기준이다.*`
+- If figure and table numbers differ between versions, state in one line below the summary which version the numbering follows: `*그림·표 번호는 arXiv v1 PDF 기준이다.*`
 
 ## 3. Style
 
@@ -164,8 +164,8 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 - Use the figures `epoche fetch` cropped into `sources/<arxiv>/fig-NN.png`. Copy the figures you put in the note to `figures/NN-<이름>/` (convert to webp if you can).
 - **Open each figure file before copying it.** The crop positions are set automatically and can be wrong (only one panel cropped, the table above cropped along with it). If wrong, view the whole page using the page number in `figures.md`, then crop again.
   ```bash
-  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # 쪽 전체 보기
-  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (0~1 비율)
+  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # view the whole page
+  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (as 0–1 fractions)
   ```
 - Agents that cannot view images check the content using the source captions in `figures.md` and write "그림 자르기 미확인" (figure crop unverified) in the report.
 - If figures were not obtained (no PyMuPDF, no figures in the HTML), do not invent figure slots. Write only the figure list and note it in the report.
@@ -199,7 +199,7 @@ Use only the allowed ones.
 | `> [!warning] <제목>` | Numeric inconsistencies between text, figures, and tables; version differences |
 | `> [!note] <제목>` | Facts outside the main flow, such as caveats the authors added or practical constraints |
 
-## 8. Limitations and open questions
+## 8. Limitations and points to check
 
 - Write it as a `| 한계 | 설명 |` table. 5–8 rows.
 - Include both limitations the authors stated and ones the note writer found. Say when a limitation was stated by the authors, and attach a source block.
@@ -229,7 +229,7 @@ Use only the allowed ones.
 5. Write the limitations, relations to other notes, sources of related concepts, and the figure and table list.
 6. Compare each Table in the source against the note one by one. For copied tables, check that the number of rows and columns matches the source; for tables not copied, check that they are in the figure and table list.
 7. Fix until `python3 epoche/epoche.py check <노트>` finishes without ERROR, and review table WARNs one by one.
-8. Update the inbox note's `status` and `deep`, and follow "함께 고치기" (update together) in the `link-notes` skill.
+8. Update the inbox note's `status` and `deep`, and follow section 2 "Updating together" in the `link-notes` skill.
 
 ## 12. What not to do
 
