@@ -64,7 +64,7 @@ tags: ["survey"]
 ### Common principles and gaps (공통 원칙과 빈 곳)
 - For a design that recurs across several notes, state how many papers it came from.
 - Say "nobody has done this" only within the survey scope: "이번 조사 범위에서 찾지 못했다" ("not found within the scope of this survey").
-- Mark ideas for combining approaches with `(노트 작성자 의견)`.
+- Put ideas for combining approaches last in this section, under a line `조합 아이디어:`. They are the survey writer's, so do not write them as findings of the papers.
 
 ## 3. Product list (optional)
 

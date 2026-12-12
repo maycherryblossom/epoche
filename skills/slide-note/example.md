@@ -288,7 +288,7 @@ mistake pairs: zero-shot 0.59 → ECT 0.75–0.77. time stamp를 2배·절반으
 
 - ECT recall: Preparation 0.41, Measurement 0.36 vs **Timing 0.12, Temperature 0.10**
 - Ego-MC-Bench 교정 피드백 397개 중 heat/time/doneness 약 28%, quantity 약 22% (Ego-MC-Bench 노트의 keyword 분류)
-- (노트 작성자 의견) LiveCue의 step/count state tool처럼 경과 시간과 누적량을 explicit state로 두는 방식과 비교해 볼 만함. ECT는 시간 단서를 지우는 쪽, state는 시간을 근거로 쓰는 쪽
+- LiveCue의 step/count state tool처럼 경과 시간과 누적량을 explicit state로 두는 방식과 비교해 볼 만함. ECT는 시간 단서를 지우는 쪽, state는 시간을 근거로 쓰는 쪽
 - **Q.** 시간을 "shortcut"으로 지울 것인가, "evidence"로 쓸 것인가?
 
 

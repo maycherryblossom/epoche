@@ -108,7 +108,7 @@ Keep this order. Change the content of section titles to fit the paper.
 | 쌍이 통제하는 것 | 같은 녹화의 같은 경과 시간에서 뽑으므로 주방, 사람, 카메라, 입력 창 길이가 같다. instruction은 다를 수 있다 |
 
 - A paragraph that answers a question states the conclusion first, then gives the evidence in this order: "which design causes it → which experiment shows it (numbers) → how far it holds".
-- Separate the paper's claims from the note writer's interpretation. Mark the note writer's interpretation by appending `(노트 작성자 의견)` at the end of the sentence. Write the authors' interpretation as "저자들은 …라고 해석한다".
+- Separate what the paper says from the note writer's interpretation **by where it is written**, and do not tag individual sentences. Sections that explain the paper contain only what the paper says. The writer's interpretation goes in the limitations table (chapter 8) and in "다른 노트와의 관계". If an interpretation cannot be avoided elsewhere, make it visible in the sentence itself ("…로 보인다", "…로 읽힌다") and never write it as the paper's claim. Write the authors' interpretation as "저자들은 …라고 해석한다".
 - Use emphasis (`**…**`) only on words where the contrast is the point: "실수가 일어난 **뒤에**", "**시점**에서 나온다".
 - Write numbers exactly as in the source, with units and comparison targets: "성공률을 15%에서 65%로 높였다".
 
@@ -202,14 +202,14 @@ Use only the allowed ones.
 ## 8. Limitations and points to check
 
 - Write it as a `| 한계 | 설명 |` table. 5–8 rows.
-- Include both limitations the authors stated and ones the note writer found. Say when a limitation was stated by the authors, and attach a source block.
+- Include both limitations the authors stated and ones the note writer found. Say when a limitation was stated by the authors, and attach a source block. Rows without that are the note writer's.
 - Check the scope of generalization (tasks, sensors, viewpoints), rule-based vs. learned, data scale, and unreported numbers.
 
 ### 다른 노트와의 관계 (relations to other notes)
 
 - For each note put in the frontmatter relation fields (`builds_on`, `compares_with`, `related`), explain it here in one line. The meaning of the fields follows the `link-notes` skill.
 - Compare with other paper notes in the same vault. Use relative path links: `[XYZ](../Other%20Topic/02-xyz.md)`.
-- Write what is the same and what differs (temporal resolution, prediction target, intervention timing), and mark possible combinations with `(노트 작성자 의견)`.
+- Write what is the same and what differs (temporal resolution, prediction target, intervention timing), and write possible combinations last. This subsection is the note writer's comparison, so it needs no mark.
 
 ## 9. Sources of related concepts
 

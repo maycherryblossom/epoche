@@ -110,7 +110,7 @@ VideoCLIP pseudo label 파일은 2024-07부터 저장소 README의 Google Drive 
 
 state transition마다 물체를 빈도순으로 정렬해 상위 75%를 known, 하위 25%를 novel로 나눴다(0.25 quantile). known 318개 OSC(물체 122개)는 학습과 평가에, novel 91개 OSC(물체 58개)는 평가에만 나온다. state transition 20개는 두 쪽이 같고 물체만 다르다.
 
-같은 물체가 transition에 따라 known이기도 하고 novel이기도 하다. 예를 들어 `osc_split.csv`에서 almond는 chopping과 slicing 모두에서 novel이고, onion은 chopping에서 known이다. 따라서 novel은 "해당 transition 안에서 처음 보는 조합"을 뜻한다(노트 작성자 의견).
+같은 물체가 transition에 따라 known이기도 하고 novel이기도 하다. 예를 들어 `osc_split.csv`에서 almond는 chopping과 slicing 모두에서 novel이고, onion은 chopping에서 known이다. 따라서 novel은 "해당 transition 안에서 처음 보는 조합"을 뜻하는 것으로 보인다.
 
 ### 2.3 평가 세트 주석
 
@@ -243,7 +243,7 @@ _bkRcE2GwhQ_st266.0_dur40.0,_bkRcE2GwhQ,266.0,40.0,mashing_banana,False
 - 비율은 원문의 19.8% / 25.9% / 16.9%와 0.2%p 안에서 맞는다. 원문의 집계 방식(clip 평균인지 전체 합인지)은 확인하지 못했다.
 - 세 상태가 모두 있는 clip은 2,372개(43.7%)다. 이 중 2,358개는 initial → transitioning → end 순서로 겹치지 않는다.
 - initial과 end가 함께 있는 clip은 2,858개(novel 371개)이고, 2,850개에서 initial이 end보다 앞선다.
-- end 구간이 없는 clip이 1,679개(31.0%)다. 40초 안에서 변화가 끝나지 않았거나 끝난 모습이 화면에 나오지 않은 경우로 보인다(노트 작성자 의견).
+- end 구간이 없는 clip이 1,679개(31.0%)다. 40초 안에서 변화가 끝나지 않았거나 끝난 모습이 화면에 나오지 않은 경우로 보인다.
 
 ![Fig. 11 · 평가 영상 길이와 상태별 구간 수](../Object%20State%20Change/figures/01-vidosc/fig-11.png)
 
@@ -262,8 +262,8 @@ end 구간이 있는 3,744개 clip에서 첫 end 조각의 시작을 clip 시작
 | initial 끝 → end 시작 간격 (2,858개 clip) | 중앙값 7.90초, 평균 9.75초 |
 | clip 끝 2초 안까지 이어지는 end 구간 | 3,744개 중 2,147개 (57.3%) |
 
-- end 시작은 20–25초 구간에 가장 많다. 40초 clip의 ASR 시점이 20초이므로, 자막에서 OSC를 말한 직후 몇 초 안에 끝 상태가 보이는 경우가 많다(노트 작성자 의견).
-- end 구간의 끝은 상태가 끝난 시각이 아니라 clip이 잘린 시각인 경우가 많다. end 구간 길이를 "end 상태 지속 시간"으로 쓰면 안 된다(노트 작성자 의견).
+- end 시작은 20–25초 구간에 가장 많다. 40초 clip의 ASR 시점이 20초이므로, 자막에서 OSC를 말한 직후 몇 초 안에 끝 상태가 보이는 경우가 많다.
+- end 구간의 끝은 상태가 끝난 시각이 아니라 clip이 잘린 시각인 경우가 많다. end 구간 길이를 "end 상태 지속 시간"으로 쓰면 안 된다.
 
 ---
 
@@ -282,7 +282,7 @@ HowToChange에 dicing, cubing 같은 동사는 없다. 칼로 자르는 transiti
 | slicing | onion 296, tomato 160, apple 111, banana 96, potato 96 | jalapeno, celery, butter, olive, mozzarella, orange, ham, lime, almond, cheese, pepperoni | 378 (novel 47) | 23.53초 |
 | mincing | garlic 1,208, onion 326, ginger 118, shallot 64, parsley 42 | pepper, tomato, carrot | 89 (novel 9) | 23.89초 |
 
-- 칼 자르기는 평가 세트의 28.3%이지만 학습 세트에서는 15.7%다. 학습 clip을 transition마다 비슷한 수로 맞췄기 때문으로 보인다(노트 작성자 의견).
+- 칼 자르기는 평가 세트의 28.3%이지만 학습 세트에서는 15.7%다. 학습 clip을 transition마다 비슷한 수로 맞췄기 때문으로 보인다.
 - 평가 세트에서 세 transition의 known OSC는 대부분 15개 clip을 채운다(예: chopping_bacon, slicing_avocado, mincing_garlic).
 - [[02-spoc|SPOC]]의 [[WhereToChange]]는 이 중 chopping, slicing, mincing, grating, shredding, peeling을 포함한 10개 transition을 공간 마스크로 다시 주석했다.
 
@@ -339,11 +339,13 @@ HowToChange에서 방법별 결과다(%). 원문 Table 2의 HowToChange 열 묶�
 
 ## 9. 활용: world model 학습·평가
 
-- initial 구간의 마지막 frame, OSC 문장, end 구간의 첫 frame을 묶으면 (initial frame, OSC text, end frame) triple을 만들 수 있다. 평가 세트에서 두 상태가 모두 있는 clip은 2,858개다. 이 triple로 action-conditioned 다음 상태 예측을 평가할 수 있다 (노트 작성자 의견).
-- novel OSC 371개 clip(initial·end 모두 있음)은 학습에 없던 물체에 같은 transition을 거는 compositional 일반화 평가에 쓸 수 있다 (노트 작성자 의견).
-- initial 끝에서 end 시작까지의 간격(중앙값 7.90초)을 예측 horizon으로 쓰면, 생성 모델이 몇 초 뒤 상태를 맞히는지 transition별로 비교할 수 있다 (노트 작성자 의견).
-- 학습 CSV 34,550개 clip은 사람 구간이 없으므로, OSC 문장과 40초 clip 쌍으로 text-conditioned video 사전학습 데이터로 쓰는 편이 안전하다. §8의 학습–평가 겹침 484개는 빼야 한다 (노트 작성자 의견).
-- end 구간 시작 시각을 "변화 완료" 라벨로 쓰고, world model rollout이 같은 시점을 맞히는지 재는 완료 시점 평가를 만들 수 있다. end 구간이 없는 31% clip은 제외해야 한다 (노트 작성자 의견).
+*이 절은 논문에 없는 노트 작성자의 해석이다.*
+
+- initial 구간의 마지막 frame, OSC 문장, end 구간의 첫 frame을 묶으면 (initial frame, OSC text, end frame) triple을 만들 수 있다. 평가 세트에서 두 상태가 모두 있는 clip은 2,858개다. 이 triple로 action-conditioned 다음 상태 예측을 평가할 수 있다.
+- novel OSC 371개 clip(initial·end 모두 있음)은 학습에 없던 물체에 같은 transition을 거는 compositional 일반화 평가에 쓸 수 있다.
+- initial 끝에서 end 시작까지의 간격(중앙값 7.90초)을 예측 horizon으로 쓰면, 생성 모델이 몇 초 뒤 상태를 맞히는지 transition별로 비교할 수 있다.
+- 학습 CSV 34,550개 clip은 사람 구간이 없으므로, OSC 문장과 40초 clip 쌍으로 text-conditioned video 사전학습 데이터로 쓰는 편이 안전하다. §8의 학습–평가 겹침 484개는 빼야 한다.
+- end 구간 시작 시각을 "변화 완료" 라벨로 쓰고, world model rollout이 같은 시점을 맞히는지 재는 완료 시점 평가를 만들 수 있다. end 구간이 없는 31% clip은 제외해야 한다.
 
 ---
 
@@ -368,7 +370,7 @@ HowToChange에서 방법별 결과다(%). 원문 Table 2의 HowToChange 열 묶�
 - **[VidOSC](../Object%20State%20Change/01-vidosc.md)** (구축): 이 데이터셋을 만들고 학습·평가에 쓴 논문이다. pseudo label 규칙, 모델, 전체 결과 표는 그 노트에 있다.
 - **[SPOC](../Object%20State%20Change/02-spoc.md)** · [[WhereToChange]] (파생): 평가 세트의 10개 transition clip을 골라 물체 내부의 actionable / transformed 마스크를 붙였다. 학습 세트 16,999 clip은 이 노트의 학습 CSV에서 같은 10개 transition 행을 센 수와 정확히 같다 (직접 확인). HowToChange는 "언제" 상태가 바뀌는지, WhereToChange는 "어디가" 바뀌었는지를 라벨링한다.
 - **[OSCBench](../Object%20State%20Change/04-oscbench.md)** · [[OSCBench]] (파생): 20개 transition과 134개 물체 vocabulary를 text-to-video 생성 평가 프롬프트로 재분류했다. 영상 자체는 쓰지 않는다.
-- **[[VOST]]**: 같은 자르기·껍질 벗기기 변화를 1인칭 영상에서 인스턴스 마스크로 라벨링한다. HowToChange는 3인칭 편집 영상의 시간 구간, VOST는 1인칭 무편집 영상의 픽셀 마스크다. 둘을 함께 쓰면 시점 차이에 따른 일반화를 볼 수 있다(노트 작성자 의견).
+- **[[VOST]]**: 같은 자르기·껍질 벗기기 변화를 1인칭 영상에서 인스턴스 마스크로 라벨링한다. HowToChange는 3인칭 편집 영상의 시간 구간, VOST는 1인칭 무편집 영상의 픽셀 마스크다. 둘을 함께 쓰면 시점 차이에 따른 일반화를 볼 수 있다.
 - **[[ChangeIt]]**: 이전 최대 OSC 데이터셋. Table 1 비교 대상이다.
 
 ---

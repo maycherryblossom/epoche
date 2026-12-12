@@ -106,7 +106,7 @@ Copy the frontmatter of [example.md](example.md) (from `marp: true` to the end o
 - Give numbers exactly as in the source, together with what they are compared against and the direction: "IC-Acc 14.4 → 59.0". Before giving a score, state what that score measures.
 - Also report non-significant differences, metrics that did not improve, and increased costs.
 - Use emphasis (`**…**`) only for key numbers and terms. When a Korean particle directly follows bold text, as in `**91%**가`, the bold does not render, so rephrase the sentence.
-- Mark the writer's own interpretation with `(노트 작성자 의견)`.
+- Put the writer's own interpretation only on Discussion slides, and do not tag individual bullets. Other slides contain only what the paper says.
 - Do not join two phrases with `·` in a slide title.
 
 ## 6. Figures and tables

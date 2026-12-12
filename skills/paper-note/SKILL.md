@@ -70,7 +70,7 @@ Relation fields follow the definitions in the `link-notes` skill. Papers that ha
 | 평가 | 벤치마크·지표·비교 대상 |
 | 주요 결과 | 수치 1~3개, 비교 대상과 함께. 정답을 입력으로 받는 oracle·상한 행이 더 높으면 그 사실도 적는다 |
 | 공개 | 코드·데이터·모델 공개 여부 (확인한 링크) |
-| 한계 | 저자가 밝힌 것 1~2개. 한계 절이 없으면 "저자가 밝힌 한계 절 없음"이라고 쓴다. 작성자가 본 것은 (노트 작성자 의견) |
+| 한계 | 저자가 밝힌 것 1~2개. 한계 절이 없으면 "저자가 밝힌 한계 절 없음"이라고 쓴다. 작성자가 본 것은 "저자가 밝히지 않았지만 …"처럼 문장으로 구분한다 |
 
 ## 데이터셋
 - [[EgoExo4D]]: 평가 (keystep 인식)
@@ -79,10 +79,10 @@ Relation fields follow the definitions in the `link-notes` skill. Papers that ha
 ## 관계
 - 확장: [[...]] — 무엇을 가져와 무엇을 바꿨나
 - 비교: [[...]] — 어떤 실험에서 몇 대 몇
-- 같은 문제: [[...]] — 무엇이 같고 다른가 (노트 작성자 의견)
+- 같은 문제: [[...]] — 무엇이 같고 다른가
 
 ## 왜 볼 만한가
-<site/config.json의 topics 중 어디에 닿는지 1~3줄. 추정은 (노트 작성자 의견)>
+<site/config.json의 topics 중 어디에 닿는지 1~3줄>
 ```
 
 ## 2. Writing rules
@@ -94,7 +94,7 @@ Relation fields follow the definitions in the `link-notes` skill. Papers that ha
 - Write numbers in the table exactly as they appear in the paper's tables and text. Do not round or compute to create new numbers. If you did compute one, add "(계산)".
 - If the "주요 결과" cell would hold more than 3 comparisons, put a `### 주요 결과 (Table N, p. N)` table below the key-facts table and copy over the source results table. The rules for not dropping rows or columns and writing numbers as-is follow chapter 4 of `deep-note`, "원문 표 옮기기" (copying source tables).
 - Write concrete values in cells. Do not write cells that contain only "향상", "우수", "좋음" (`epoche check` gives a WARN).
-- Separate the authors' interpretation from the note writer's. Mark the note writer's interpretation with `(노트 작성자 의견)`.
+- Separate what the paper says from the note writer's interpretation **by where it is written**, and do not tag individual sentences. The summary and the key-facts table contain only what the paper says. The writer's own reading goes in "관계" and "왜 볼 만한가", which are the writer's by nature and need no mark. In the "한계" row, set the writer's observation apart in the sentence ("저자가 밝히지 않았지만 …").
 - Write a venue name only when `venue_verified: true`. Otherwise leave it as arXiv.
 
 ## 3. Check
@@ -108,7 +108,7 @@ Fix until ERROR is 0. Review each WARN and keep it if there is a reason. The che
 - [ ] The summary has the existing limitation, the order in which the method works, the experimental setup (data, scale, baselines), and the result numbers
 - [ ] The numbers in the table actually appear in `text.md`
 - [ ] If you copied a results table, it has the same number of rows and columns as the source table (anything dropped is noted below the table)
-- [ ] Author claims and (노트 작성자 의견) are kept apart
+- [ ] The summary and the key-facts table hold only what the paper says; the writer's reading is only in "관계", "왜 볼 만한가", and a clearly worded part of the "한계" row
 
 Agents that cannot run commands check against the list above and the list in chapter 4 of `write-summary` instead.
 

@@ -63,7 +63,7 @@ The sections below are **all required**. If there is no content for a section, d
 ## 6. 예시                 ← 표 (2.6)
 ## 7. 벤치마크 결과 요약 (Table N)   ← 데이터셋이 벤치마크일 때만
 ## 8. 접근·보존            ← 표 (2.7)
-## 9. 활용                 ← 줄마다 (노트 작성자 의견)
+## 9. 활용                 ← 첫 줄에 작성자 해석임을 한 번 밝힘 (4장)
 ## 10. 한계와 검토 사항     ← 한계 표 5~8행
 ### 계보와 다른 노트와의 관계  ← (2.8)
 ## 11. 관련 개념의 출처
@@ -147,7 +147,7 @@ Paper numbers and public file numbers often differ. Count the annotation files y
 
 ## 4. Uses section
 
-- Write 3–6 lines of training or evaluation designs this data makes possible. Add `(노트 작성자 의견)` (note author's opinion) to every line.
+- Write 3–6 lines of training or evaluation designs this data makes possible. Start the section with one line, `*이 절은 논문에 없는 노트 작성자의 해석이다.*`, and do not tag individual lines.
 - Attach self-counted numbers to each design, such as the number of usable clips ("initial·end 모두 있는 novel clip 371개").
 
 ## 5. Tables and check
