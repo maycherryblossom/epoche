@@ -33,6 +33,6 @@ Notes and the site's data text (titles, summaries) are written in Korean, as eac
 - Data files hold one object per line, newest first. After editing, confirm the file still parses as JSON.
 - Do not include anything you could not confirm by opening the source. Do not make up papers or articles from memory.
 - Do not put figures, PDFs or full source texts in the repository.
-- When writing paper notes (`paper-note`, `deep-note`), first fetch the text and figures into `sources/<arxiv>/` with `python3 epoche/epoche.py fetch <arxiv>` before reading the web directly, and after writing, fix the note until `python3 epoche/epoche.py check <note>` finishes without ERROR. The `example.md` in each skill folder is the reference note.
+- When writing paper notes (`paper-note`, `deep-note`), first fetch the text and figures into `sources/<arxiv>/` with `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>` before reading the web directly (without PyMuPDF the PDF and its figures are skipped), and after writing, fix the note until `python3 epoche/epoche.py check <note>` finishes without ERROR. The `example.md` in each skill folder is the reference note.
 - Never force-push.
 - When changing an existing note in the Obsidian vault, show the changes first and keep them reversible. Report newly created files as a list.

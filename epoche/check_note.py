@@ -220,8 +220,13 @@ def _deep(fm, body):
         res.append(("ERROR", "'한계와 검토 사항' 절이 없다"))
     if not any("그림" in h and "목록" in h for h in heads):
         res.append(("ERROR", "'부록: 그림·표 목록' 절이 없다"))
-    if not re.search(r"!\[[^\]]*\]\(|!\[\[", body) and "그림 없음" not in body:
-        res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
+    if not re.search(r"!\[[^\]]*\]\(|!\[\[", body):
+        listed = re.findall(r"^\|\s*Fig\.\s*\w+", body, re.M)
+        if listed:
+            res.append(("ERROR", f"부록 목록에 Fig.가 {len(listed)}개 있는데 본문에 그림이 하나도 없다. "
+                                 "PyMuPDF를 붙여 `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>`로 그림을 받아 넣는다"))
+        elif "그림 없음" not in body:
+            res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
     if lim:
         secs = sections(body)
         rows = [l for l in secs.get(lim[0], "").splitlines() if l.startswith("|") and not set(l) <= set("|-: ")]

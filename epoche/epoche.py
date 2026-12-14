@@ -379,6 +379,9 @@ def _load(name):
 
 def cmd_fetch(args, cfg):
     source = _load("source")
+    if not source.has_pymupdf():
+        print("경고: PyMuPDF가 없어 PDF와 PDF에서 자른 그림을 받지 않는다. 정독·슬라이드 노트에는 그림이 필요하므로 "
+              "`uv run --with pymupdf python3 epoche/epoche.py fetch ...`로 다시 실행한다", file=sys.stderr)
     root = Path(args.out) if args.out else HERE.parent / "sources"
     for item in args.items:
         aid = arxiv_id(item)

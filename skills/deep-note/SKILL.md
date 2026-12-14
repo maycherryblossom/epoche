@@ -16,7 +16,7 @@ Write the note itself in Korean (평서문, ~다 체), as chapter 3 requires. So
   - After writing, put your note's list of tables in the same format side by side, and if any kind of table in the example (comparison table, component table, training-stage table, results table, limitations table) is missing, give the reason.
   - If the two lists are not in the report, the work is not finished.
 - Input: arXiv ID (or PDF), and the frontmatter of the inbox note (`_inbox/<arxiv>.md`) if there is one
-- Getting the source: `python3 epoche/epoche.py fetch <arxiv>` → creates the text (`text.md`), figures (`fig-NN.png`), figure list (`figures.md`), and PDF (`paper.pdf`) in `sources/<arxiv>/`. Figures and the PDF need PyMuPDF (`python3 -m pip install pymupdf`). **Read `text.md` to the end before writing.**
+- Getting the source: `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>` → creates the text (`text.md`), figures (`fig-NN.png`), figure list (`figures.md`), and PDF (`paper.pdf`) in `sources/<arxiv>/`. **Always run it with PyMuPDF** (`uv run --with pymupdf`, or `python3 -m pip install pymupdf` first). Plain `python3` usually lacks it, and then fetch downloads neither the PDF nor its figures. The last log line reads `그림 N/M`; if N is smaller than M or there is no `paper.pdf`, fix this before writing. **Read `text.md` to the end before writing.**
 - Output: `<papers>/<topic>/NN-<짧은-이름>.md` (`<papers>` is `vault`/`papers_folder` in `epoche/epoche.toml`)
   - `NN` is the sequence number within the topic folder (starting at 01). The survey is `00-survey.md`
   - The PDF goes to `<papers>/<topic>/pdf/NN-<이름>.pdf`, figures to `<papers>/<topic>/figures/NN-<이름>/fig-NN.webp`
@@ -164,11 +164,11 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 - Use the figures `epoche fetch` cropped into `sources/<arxiv>/fig-NN.png`. Copy the figures you put in the note to `figures/NN-<이름>/` (convert to webp if you can).
 - **Open each figure file before copying it.** The crop positions are set automatically and can be wrong (only one panel cropped, the table above cropped along with it). If wrong, view the whole page using the page number in `figures.md`, then crop again.
   ```bash
-  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # view the whole page
-  python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (as 0–1 fractions)
+  uv run --with pymupdf python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 /tmp/p4.png --zoom 1          # view the whole page
+  uv run --with pymupdf python3 epoche/epoche.py crop sources/<arxiv>/paper.pdf 4 fig-03.png 0.08 0.10 0.92 0.45  # x0 y0 x1 y1 (as 0–1 fractions)
   ```
 - Agents that cannot view images check the content using the source captions in `figures.md` and write "그림 자르기 미확인" (figure crop unverified) in the report.
-- If figures were not obtained (no PyMuPDF, no figures in the HTML), do not invent figure slots. Write only the figure list and note it in the report.
+- A missing PyMuPDF is never a reason to leave figures out: run fetch again with PyMuPDF. A note whose appendix lists `Fig.` rows but whose body has no figure fails `check`. Write '그림 없음' only when the paper itself has no figures.
 - Keep figures only in your vault; do not upload them to the public repository.
 - In the appendix "그림·표 목록", list every figure and table, including those not placed in the body, as `| Fig. N (p. N) | 주요 내용 |` and `| Table N (p. N) | 주요 내용 |`.
 

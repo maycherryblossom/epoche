@@ -17,7 +17,7 @@ The format is [Marp](https://marp.app) Markdown. It is standard Markdown, so it 
 
 - **First read [example.md](example.md) to the end.** Match its slide order, titles, amount of content per slide, bullet style, figure layout, and speaker notes.
 - Input: an arXiv ID (or a PDF). If a `deep-note` or `paper-note` for the same paper exists, read it first and keep the numbers consistent with it.
-- Getting the source: `python3 epoche/epoche.py fetch <arxiv>` → `text.md`, `fig-NN.png`, `figures.md`, `paper.pdf` in `sources/<arxiv>/`. **Read `text.md` to the end before writing.**
+- Getting the source: `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>` (PyMuPDF is required for the PDF and its figures) → `text.md`, `fig-NN.png`, `figures.md`, `paper.pdf` in `sources/<arxiv>/`. **Read `text.md` to the end before writing.**
 - Output:
   - Slides: `<papers>/<topic>/slides/NN-<짧은-이름>.md`
   - Figures: `<papers>/<topic>/figures/NN-<짧은-이름>/` (versions with captions are `fig-NN-cap.png`, `table-NN-cap.png`)

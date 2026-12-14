@@ -1,3 +1,4 @@
+import re
 import importlib.util, tempfile, unittest
 from pathlib import Path
 
@@ -197,6 +198,11 @@ class DeepNoteTest(unittest.TestCase):
     def test_figure_and_table_list_heading_accepted(self):
         e, _ = errors(DEEP.replace("## 부록: 그림 목록", "## 부록: 그림·표 목록"), files=["figures/01-q/fig-01.png"])
         self.assertEqual(e, [])
+
+    def test_no_figure_but_listed_figures_is_error(self):
+        t = re.sub(r"^!\[.*$", "", DEEP, flags=re.M) + "\n그림 없음\n\n| Fig. 1 (p. 2) | 구조 |\n"
+        e, _ = errors(t)
+        self.assertTrue(any("Fig." in m and "본문에 그림" in m for m in e))
 
     def test_auto_detects_deep(self):
         self.assertEqual(cn.detect_kind(DEEP), "deep")
