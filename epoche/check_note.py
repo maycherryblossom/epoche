@@ -124,6 +124,33 @@ def table_numbers(text):
     return out
 
 
+FIG_ID = r"(?:[A-Z]\.?)?\d+(?:\.\d+)?"  # 3, A1, S2, C.1, 2.4
+
+
+def fig_range(a, b):
+    """'9'–'13', 'A1'–'A3', 'C.1'–'C.4' 같은 그림 번호 범위를 펼친다."""
+    if not b:
+        return [a]
+    ma, mb = re.match(r"(.*?)(\d+)$", a), re.match(r"(.*?)(\d+)$", b)
+    if ma and mb and ma.group(1) == mb.group(1) and int(ma.group(2)) <= int(mb.group(2)):
+        return [ma.group(1) + str(i) for i in range(int(ma.group(2)), int(mb.group(2)) + 1)]
+    return [a, b]
+
+
+def _source_figures(fm, body, sources):
+    aid = props(fm).get("arxiv", "")
+    src = Path(sources) / aid / "figures.md" if aid and sources else None
+    if not src or not src.exists():
+        return []
+    paper = re.findall(r"^\|\s*Fig\.\s*(" + FIG_ID + r")\s*\|", src.read_text(encoding="utf-8"), re.M)
+    shown = set(re.findall(r"!\[\s*Fig\.\s*(" + FIG_ID + r")", body))
+    missing = [f for f in dict.fromkeys(paper) if f not in shown]
+    if not missing:
+        return []
+    return [("ERROR", "원문에 있는데 노트에 넣지 않은 그림: Fig. " + ", ".join(missing)
+                      + " (sources/" + aid + "/figures.md 기준). 그림 목록에 적고 본문이나 '## 부록: 원문 부록 그림'에 넣는다")]
+
+
 def _source_tables(fm, body, sources):
     aid = props(fm).get("arxiv", "")
     src = Path(sources) / aid / "text.md" if aid and sources else None
@@ -227,13 +254,10 @@ def _deep(fm, body):
                                  "PyMuPDF를 붙여 `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>`로 그림을 받아 넣는다"))
         elif "그림 없음" not in body:
             res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
-    shown = set(re.findall(r"!\[\s*Fig\.\s*([A-Z]?\d+)", body))
+    shown = set(re.findall(r"!\[\s*Fig\.\s*(" + FIG_ID + r")", body))
     listed = []
-    for a, b in re.findall(r"^\|\s*Fig\.\s*([A-Z]?\d+)(?:\s*[–-]\s*([A-Z]?\d+))?", body, re.M):
-        if b and a.isdigit() and b.isdigit():
-            listed += [str(i) for i in range(int(a), int(b) + 1)]
-        else:
-            listed.append(a)
+    for a, b in re.findall(r"^\|\s*Figs?\.\s*(" + FIG_ID + r")(?:\s*[–-]\s*(" + FIG_ID + r"))?", body, re.M):
+        listed += fig_range(a, b)
     missing = [f for f in dict.fromkeys(listed) if f not in shown]
     if shown and missing:
         res.append(("ERROR", "그림 목록에는 있는데 노트에 넣지 않은 그림: Fig. " + ", ".join(missing)
@@ -257,6 +281,7 @@ def check(path, kind="auto", sources=SOURCES):
     res = _common(Path(path), body) + (_deep(fm, body) if k == "deep" else _paper(fm, body)) + _tables(body, k)
     if k == "deep":
         res += _source_tables(fm, body, sources)
+        res += _source_figures(fm, body, sources)
     return res
 
 

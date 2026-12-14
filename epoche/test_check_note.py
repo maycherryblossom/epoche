@@ -45,7 +45,7 @@ P1에 닿는다.
 """
 
 
-def errors(text, kind="auto", files=(), source_text=None):
+def errors(text, kind="auto", files=(), source_text=None, source_figs=None):
     with tempfile.TemporaryDirectory() as td:
         for f in files:
             Path(td, f).parent.mkdir(parents=True, exist_ok=True)
@@ -56,6 +56,9 @@ def errors(text, kind="auto", files=(), source_text=None):
         if source_text is not None:
             (src / "2601.00001").mkdir(parents=True)
             (src / "2601.00001" / "text.md").write_text(source_text, encoding="utf-8")
+        if source_figs is not None:
+            (src / "2601.00001").mkdir(parents=True, exist_ok=True)
+            (src / "2601.00001" / "figures.md").write_text(source_figs, encoding="utf-8")
         res = cn.check(p, kind, sources=src)
         return [m for lvl, m in res if lvl == "ERROR"], [m for lvl, m in res if lvl == "WARN"]
 
@@ -210,6 +213,22 @@ class DeepNoteTest(unittest.TestCase):
         hit = [m for m in e if "넣지 않은 그림" in m]
         self.assertTrue(hit)
         self.assertIn("2, 4, 5", hit[0])
+
+    def test_figure_in_source_but_not_in_note_is_error(self):
+        t = DEEP.replace('status: "done"', 'arxiv: "2601.00001"\nstatus: "done"')
+        figs = "| 번호 | 쪽 | 파일 | 원문 캡션 |\n|---|---|---|---|\n| Fig. 1 | 2 | fig-01.png | a |\n| Fig. 2 | 3 | fig-02.png | b |\n"
+        e, _ = errors(t, files=["figures/01-q/fig-01.png"], source_figs=figs)
+        self.assertTrue(any("원문에 있는데" in m and "Fig. 2" in m for m in e))
+
+    def test_grouped_figs_row_is_read(self):
+        t = DEEP + "\n| Figs. 2–3 (p. 4) | 예 |\n"
+        e, _ = errors(t, files=["figures/01-q/fig-01.png"])
+        self.assertTrue(any("넣지 않은 그림: Fig. 2, 3" in m for m in e))
+
+    def test_dotted_appendix_range_is_read(self):
+        t = DEEP + "\n| Fig. C.1–C.3 (pp. 20–21) | 예 |\n"
+        e, _ = errors(t, files=["figures/01-q/fig-01.png"])
+        self.assertTrue(any("넣지 않은 그림: Fig. C.1, C.2, C.3" in m for m in e))
 
     def test_auto_detects_deep(self):
         self.assertEqual(cn.detect_kind(DEEP), "deep")
