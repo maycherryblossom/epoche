@@ -14,11 +14,15 @@ When the same dataset appears in several papers, do not describe it differently 
 ```
 <papers>/Datasets/
   데이터셋 목록.md            ← 전체 목록 (하나)
-  <데이터셋 이름>.md           ← 주요 데이터셋마다 하나
   <주제> 데이터셋 비교.md      ← 필요할 때만
+  pdf/, figures/              ← 정독 노트의 원문과 그림
+  <분류>/<데이터셋 이름>.md     ← 주요 데이터셋마다 하나
 ```
 
-(The tree above: `데이터셋 목록.md` is the single full index; `<데이터셋 이름>.md` is one note per major dataset; `<주제> 데이터셋 비교.md` is a comparison note, made only when needed.)
+(The tree above: `데이터셋 목록.md` is the single full index and `<주제> 데이터셋 비교.md` comparison notes stay at the top. Each dataset note lives one level down in a category folder `<분류>/`.)
+
+- Category folders in use: `1인칭 영상`, `물체 상태 변화`, `절차·웹 영상`, `Proactive·실수`, `사전학습·기타`. Put a new dataset note in the closest one. Make a new category only when none fits and at least three notes would go in it; say so in the report.
+- Inside a dataset note, relative links are one level deeper: a paper note is `../../<topic>/NN-이름.md`, and the shared folders are `../figures/…` and `../pdf/…`. Wikilinks (`[[이름]]`) resolve by file name and need no change when a note moves.
 
 - `<papers>` is `vault`/`papers_folder` in `epoche/epoche.toml`. You may rename the folder to fit your vault, but use one name within a vault.
 - File names use the dataset's **official spelling**: `EPIC-KITCHENS-100`, `Something-Something v2`, `Ego4D`. Wikilinks resolve by file name, so once a spelling is chosen, do not change it. Put other spellings (SSv2, EK-100) in the note's frontmatter `aliases`.

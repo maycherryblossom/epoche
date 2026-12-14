@@ -13,11 +13,11 @@ Use this when the short note from `dataset-note` (one-line description, info tab
 
 - **First read [example.md](example.md) to the end.** It is a real dataset note with only the source-quote blocks removed. Match its section layout and table density.
 - For writing style, tables, figures, source blocks, and callouts, follow chapters 3–7 of the `deep-note` skill as they are. This file lists only what **differs** for a dataset note.
-- Input: the dataset name. Find the arXiv number of the building paper and fetch it with `python3 epoche/epoche.py fetch <arxiv>`. If the vault already has a deep note for the building paper, reuse that note and its PDF and figures (do not fetch them again).
-- Output: `<papers>/Datasets/<공식 표기>.md` (`<공식 표기>` = official spelling). If a short note already exists, expand the same file (show the changes and back it up before changing it).
+- Input: the dataset name. Find the arXiv number of the building paper and fetch it with `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>` (PyMuPDF is required for the PDF and its figures). If the vault already has a deep note for the building paper, reuse that note and its PDF and figures (do not fetch them again).
+- Output: `<papers>/Datasets/<분류>/<공식 표기>.md` (category folder as in `dataset-note` section 0) (`<공식 표기>` = official spelling). If a short note already exists, expand the same file (show the changes and back it up before changing it).
 - Pick only figures and PDF pages that show the dataset (example scenes, annotation interface, statistics), and open each one before including it.
-  - If a deep note for the building paper **exists** in the vault: link the figures and PDF that note already cropped, by relative path. `![…](../<topic>/figures/NN-이름/fig-03.png)`; source blocks use `[[NN-이름.pdf#page=N|…]]`.
-  - **If not**: put the PDF at `<papers>/Datasets/pdf/<공식 표기>.pdf` and figures at `<papers>/Datasets/figures/<공식 표기>/fig-NN.png`. Source blocks use `[[<공식 표기>.pdf#page=N|…]]`.
+  - If a deep note for the building paper **exists** in the vault: link the figures and PDF that note already cropped, by relative path. `![…](../../<topic>/figures/NN-이름/fig-03.png)`; source blocks use `[[NN-이름.pdf#page=N|…]]`.
+  - **If not**: put the PDF at `<papers>/Datasets/pdf/<공식 표기>.pdf` and figures at `<papers>/Datasets/figures/<공식 표기>/fig-NN.png` (from the note: `../figures/<공식 표기>/fig-NN.png`). Source blocks use `[[<공식 표기>.pdf#page=N|…]]`.
 
 ## 1. Frontmatter
 
