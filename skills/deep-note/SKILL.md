@@ -84,6 +84,7 @@ Keep this order. Change the content of section titles to fit the paper.
 ## N. 한계와 검토 사항
 ### 다른 노트와의 관계        ← subsection under the limitations section
 ## N+1. 관련 개념의 출처 (또는 관련 연구)
+## 부록: 원문 부록 그림        ← only if the paper has appendix figures
 ## 부록: 그림·표 목록
 ```
 
@@ -159,7 +160,11 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 *Fig. 3 · 그림이 보여 주는 흐름을 한두 문장으로. (A)(B) 패널은 차례로 설명. [원문 p. 4](https://arxiv.org/pdf/<id>v<n>#page=4)*
 ```
 
-- Place a figure right after the paragraph that explains its content. Follow the note's flow, not the paper's order.
+- **Put every figure of the paper in the note**, not a selection. A reader should not have to open the paper to see any figure.
+  - Main-text figures go in the body, right after the paragraph that explains their content. Follow the note's flow, not the paper's order.
+  - Figures from the paper's appendix (supplementary material) go in the section `## 부록: 원문 부록 그림`, placed just before `## 부록: 그림·표 목록`, in the paper's order. Each gets a one-sentence caption that says what it shows and what to look at, plus the page link. Several figures of the same kind (e.g. five training-sequence examples) may share one caption written under the last of them. An appendix figure that the body discusses (e.g. a result plot the body cites) goes in the body instead, and the appendix section says so in one line.
+  - Failure cases the paper shows are never skipped: they are the only evidence of where the method breaks.
+  - The alt text of every figure starts with its number (`![Fig. 3 · …]`, `![Fig. A2 · …]`). `epoche check` compares these numbers with the `Fig.` rows of the figure list and gives an ERROR for any figure that is listed but not shown.
 - The caption is not a translation of the source caption; rewrite it with what is needed to read the figure.
 - Use the figures `epoche fetch` cropped into `sources/<arxiv>/fig-NN.png`. Copy the figures you put in the note to `figures/NN-<이름>/` (convert to webp if you can).
 - **Open each figure file before copying it.** The crop positions are set automatically and can be wrong (only one panel cropped, the table above cropped along with it). If wrong, view the whole page using the page number in `figures.md`, then crop again.
@@ -170,7 +175,7 @@ EPIC-KITCHENS-100 action anticipation. 지표는 Recall@5 ↑, 열은 예측 간
 - Agents that cannot view images check the content using the source captions in `figures.md` and write "그림 자르기 미확인" (figure crop unverified) in the report.
 - A missing PyMuPDF is never a reason to leave figures out: run fetch again with PyMuPDF. A note whose appendix lists `Fig.` rows but whose body has no figure fails `check`. Write '그림 없음' only when the paper itself has no figures.
 - Keep figures only in your vault; do not upload them to the public repository.
-- In the appendix "그림·표 목록", list every figure and table, including those not placed in the body, as `| Fig. N (p. N) | 주요 내용 |` and `| Table N (p. N) | 주요 내용 |`.
+- In the appendix "그림·표 목록", list every figure and table as `| Fig. N (p. N) | 주요 내용 |` and `| Table N (p. N) | 주요 내용 |`.
 
 ## 6. Source blocks
 

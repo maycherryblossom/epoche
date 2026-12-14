@@ -204,6 +204,13 @@ class DeepNoteTest(unittest.TestCase):
         e, _ = errors(t)
         self.assertTrue(any("Fig." in m and "본문에 그림" in m for m in e))
 
+    def test_listed_figure_not_shown_is_error(self):
+        t = DEEP + "\n| Fig. 2 (p. 3) | 예 |\n| Fig. 4–5 (p. 6) | 예 |\n"
+        e, _ = errors(t, files=["figures/01-q/fig-01.png"])
+        hit = [m for m in e if "넣지 않은 그림" in m]
+        self.assertTrue(hit)
+        self.assertIn("2, 4, 5", hit[0])
+
     def test_auto_detects_deep(self):
         self.assertEqual(cn.detect_kind(DEEP), "deep")
         self.assertEqual(cn.detect_kind(PAPER), "paper")

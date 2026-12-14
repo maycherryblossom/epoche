@@ -227,6 +227,17 @@ def _deep(fm, body):
                                  "PyMuPDF를 붙여 `uv run --with pymupdf python3 epoche/epoche.py fetch <arxiv>`로 그림을 받아 넣는다"))
         elif "그림 없음" not in body:
             res.append(("ERROR", "본문에 그림이 하나도 없다. `epoche fetch`로 받은 그림을 넣거나, 논문에 그림이 없으면 '그림 없음'이라고 적는다"))
+    shown = set(re.findall(r"!\[\s*Fig\.\s*([A-Z]?\d+)", body))
+    listed = []
+    for a, b in re.findall(r"^\|\s*Fig\.\s*([A-Z]?\d+)(?:\s*[–-]\s*([A-Z]?\d+))?", body, re.M):
+        if b and a.isdigit() and b.isdigit():
+            listed += [str(i) for i in range(int(a), int(b) + 1)]
+        else:
+            listed.append(a)
+    missing = [f for f in dict.fromkeys(listed) if f not in shown]
+    if shown and missing:
+        res.append(("ERROR", "그림 목록에는 있는데 노트에 넣지 않은 그림: Fig. " + ", ".join(missing)
+                             + ". 본문 그림은 본문에, 원문 부록 그림은 '## 부록: 원문 부록 그림'에 넣는다 (alt는 'Fig. N · …')"))
     if lim:
         secs = sections(body)
         rows = [l for l in secs.get(lim[0], "").splitlines() if l.startswith("|") and not set(l) <= set("|-: ")]
