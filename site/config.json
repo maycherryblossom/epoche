@@ -230,6 +230,10 @@
     {
      "name": "영상 편집·생성 에이전트",
      "q": "abs:video AND (abs:editing OR abs:generation) AND abs:agent"
+    },
+    {
+     "name": "필요할 때만 센서 켜기",
+     "q": "(abs:\"on-demand\" OR abs:\"modality selection\" OR abs:\"sensor selection\" OR abs:\"always-on\" OR abs:\"energy-efficient\") AND (abs:egocentric OR abs:\"smart glasses\" OR abs:wearable OR abs:\"streaming video\")"
     }
    ],
    "seeds": [
@@ -244,6 +248,14 @@
     {
      "name": "StreamBridge",
      "arxiv": "2505.05467"
+    },
+    {
+     "name": "BLIP-Live-MoD",
+     "arxiv": "2612.23680"
+    },
+    {
+     "name": "Ego-METAS",
+     "arxiv": "2606.02246"
     }
    ]
   },
