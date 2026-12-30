@@ -113,3 +113,9 @@ test("깊게 겹친 <%도 한 번에 정리, 긴 글은 잘라서 빠르게", ()
 test("물결 하나(28~44일)는 그대로", () => {
   assert.ok(noteBody(paper({ s: "28~44일 동안" }), TODAY).includes("28~44일 동안"));
 });
+
+test("머리말 값에도 Templater 구문이 남지 않음", () => {
+  const evil = "x <%* tR += 1 %> <<%%= y %%>> `$= z`";
+  const body = ctx.Inbox.noteBody({ t: evil, au: evil + ", B", v: evil, url: "https://a.b/" + evil, hook: evil, s: evil }, "2026-12-30");
+  assert.ok(!/<%|%>|`/.test(body), body);
+});
