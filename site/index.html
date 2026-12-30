@@ -180,6 +180,8 @@ const row=d=>{const t=tabOf(d);const mix=V.key==='all';const st=`style="--c:var(
   return `<article class="it" ${st}>${meta(d,[`<span class="ty">${esc(catOf(d))}</span>`,mix?S(t.name):'',S(d.tp),S(d.v)])}
 <h3>${A(d.url,`${esc(d.nm)} — ${esc(d.hook)}`)}</h3>
 <details class="more"><summary><p class="sm">${esc(d.s)}</p></summary><p class="full">${esc(d.s)}</p><p class="ft">${esc(d.au)} · ${esc(d.d)} · 주제 ${tagline(d)}<br>${A(d.url,'출처 보기')}</p></details></article>`}
+ if(d._bare)return `<article class="it" ${st}>${meta(d,[`<span class="ty">${esc(venOf(d))}</span>`,S(catOf(d)),d.d?`<span class="dt">${esc(d.d)}</span>`:''])}
+<h3>${A(d.url,esc(d.t))}</h3><p class="ft">${esc(d.au)} · ${esc(d.v)} · 주제 ${tagline(d)}<br><a class="keep" href="${esc(Inbox.inboxURL(d,TODAY))}">Obsidian에 담기</a></p></article>`;
  const th=d.img&&d.f?A(d.url,`<img loading="lazy" decoding="async" src="img/${esc(d.f)}.jpg" alt="" width="${d.w||640}" height="${d.h||400}" onerror="this.closest('.th').remove()">`,'th'):'';
  return `<article class="it" ${st}>${th}${meta(d,[`<span class="ty">${esc(venOf(d))}</span>`,S(catOf(d)),d.d?`<span class="dt">${esc(d.d)}</span>`:''])}
 <h3>${A(d.url,esc(d.hook||d.t))}</h3>${d.hook&&d.t?`<p class="pt">${esc(d.t)}</p>`:''}
@@ -239,7 +241,7 @@ const boot=async()=>{const cfg=await loadJSON('config.json');
  TOPICS=cfg.topics||[];TN=Object.fromEntries(TOPICS.map(t=>[t.id,t.name]));TN.P0='미분류';
  if(cfg.inbox)Inbox.setTarget(cfg.inbox.vault,cfg.inbox.folder);
  cfg.tabs.forEach(t=>TABS[t.key]=t);
- await Promise.all(cfg.tabs.map(async t=>{const j=await loadJSON(t.file);t.items=Items.cleanItems(j);t.items.forEach((d,i)=>{d._k=t.key;if(d.o==null)d.o=i;try{tagit(d)}catch(e){d._tg=['P0']}})}));
+ await Promise.all(cfg.tabs.map(async t=>{const lf=Items.listFile(t,cfg.showList);const [j,l]=await Promise.all([loadJSON(t.file),lf?loadJSON(lf):null]);t.items=Items.mergeList(Items.cleanItems(j),l);t.items.forEach((d,i)=>{d._k=t.key;if(d.o==null)d.o=i;try{tagit(d)}catch(e){d._tg=['P0']}})}));
  const all=[].concat(...cfg.tabs.map(t=>t.items));
  const papers=cfg.tabs.filter(t=>t.group==='papers');
  VIEWS=[{key:'all',name:'전체',chips:'none',items:all}];

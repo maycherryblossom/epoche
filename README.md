@@ -35,13 +35,13 @@ cd epoche
 python3 -m http.server -d site 8000
 ```
 
-Open http://localhost:8000. The repository ships with a few example items so you can see the page right away.
+Open http://localhost:8000. You see every paper in the shared `list/` right away. A few example items also have summaries. Papers without a summary show only the title, authors, venue, and link.
 
 There are three ways to use it. You can combine the second and third.
 
 | Option | What you do |
 |---|---|
-| Just look | Browse the example data. Nothing else to set up. |
+| Just look | Browse and search the full paper list. Run `git pull` for the latest. Nothing else to set up. |
 | Use the shared list | Pull the daily list from this repository and let your agent write the summaries. |
 | Collect your own | Edit `site/config.json` with your topics and have your agent collect from scratch. |
 
@@ -55,7 +55,9 @@ git fetch upstream
 git checkout upstream/main -- list/
 ```
 
-Then ask your agent to "fill from the shared list". Run the same three commands again whenever you want the latest list. The agent only picks up items that are not in your data yet. Items it decided to leave out are recorded in `skipped.json`, so they do not come back.
+The page now shows the new papers with title, authors, venue, and link. It reads them through `site/list`, a symlink to `list/`. (On Windows, turn on symlink support in Git before cloning.) News, hands-on reports, and startups appear only after they are filled in.
+
+To add summaries, ask your agent to "fill from the shared list". Run the same three commands again whenever you want the latest list. The agent only picks up items that are not in your data yet. Items it decided to leave out are recorded in `skipped.json`, so they do not come back.
 
 Thumbnails are not part of the list. The agent makes them on your machine from each paper's first figure with `python3 epoche/epoche.py thumbs`. The image files stay in `site/img/` and are not committed.
 
@@ -68,6 +70,7 @@ Edit these parts of `site/config.json`:
 - `collect.papers.seeds`: arXiv IDs of papers you consider central. The collector follows their citations and recommendations, which catches papers whose titles do not contain your keywords.
 - `collect.news`: a one-line description of your field, sources to check, and search terms
 - `inbox`: your Obsidian vault name and inbox folder
+- `showList`: set to `false` to hide shared-list papers you have not filled in
 
 Clear the example data by setting `site/data/papers-etc.json`, `site/feed.json`, and `site/social.json` to `[]`. Then ask your agent to collect today's papers or today's news.
 

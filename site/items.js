@@ -19,5 +19,25 @@
     var t = norm(text);
     return words.every(function (w) { return t.indexOf(w) !== -1; });
   };
-  g.Items = { cleanItems: cleanItems, safeUrl: safeUrl, matchQuery: matchQuery };
+  /* 공유 목록(list/): 내 데이터에 아직 없는 논문을 제목·저자·링크만으로 보여 준다.
+     site/list는 ../list를 가리키는 링크다. config.json에 "showList": false면 끈다. */
+  var LIST = { "data/papers-etc.json": "list/papers.json", "data/papers-tap.json": "list/papers-tap.json",
+    "data/papers-chi.json": "list/papers-chi.json", "data/papers-siggraph.json": "list/papers-siggraph.json" };
+  var listFile = function (tab, on) { return on !== false && tab.group === "papers" && LIST[tab.file] || ""; };
+  var keysOf = function (d) {
+    var u = String(d.url || ""), a = u.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})/);
+    var t = String(d.t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); // 따옴표 모양·띄어쓰기 차이는 무시
+    return [a ? "a:" + a[1] : u && "u:" + u, t && "t:" + t].filter(Boolean);
+  };
+  var mergeList = function (mine, list) {
+    var have = {}, out = mine.slice();
+    var mark = function (d) { keysOf(d).forEach(function (k) { have[k] = true; }); };
+    mine.forEach(mark);
+    cleanItems(list).forEach(function (d) {
+      if (keysOf(d).some(function (k) { return have[k]; })) return;
+      mark(d); d._bare = true; out.push(d);
+    });
+    return out;
+  };
+  g.Items = { cleanItems: cleanItems, safeUrl: safeUrl, matchQuery: matchQuery, listFile: listFile, mergeList: mergeList };
 })(this);

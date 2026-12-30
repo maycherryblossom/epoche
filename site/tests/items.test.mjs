@@ -56,3 +56,43 @@ test("matchQuery: empty query matches everything", () => {
   assert.equal(matchQuery("anything", ""), true);
   assert.equal(matchQuery("anything", "   "), true);
 });
+
+const { listFile, mergeList } = ctx.Items;
+
+test("공유 목록 파일: 논문 탭만, 설정으로 끌 수 있음", () => {
+  assert.equal(listFile({ group: "papers", file: "data/papers-etc.json" }), "list/papers.json");
+  assert.equal(listFile({ group: "papers", file: "data/papers-chi.json" }), "list/papers-chi.json");
+  assert.equal(listFile({ group: "papers", file: "data/papers-mine.json" }), "");
+  assert.equal(listFile({ file: "feed.json" }), "");
+  assert.equal(listFile({ group: "papers", file: "data/papers-etc.json" }, false), "");
+});
+
+test("공유 목록 합치기: 내 항목은 그대로 두고 없는 것만 뒤에 붙임", () => {
+  const mine = [{ t: "A: One", url: "https://arxiv.org/abs/2601.00001", hook: "내 설명" }, { t: "B", url: "https://doi.org/10.1/b" }];
+  const out = mergeList(mine, [
+    { t: "A renamed", url: "https://arxiv.org/pdf/2601.00001v2" }, // 같은 arXiv 번호
+    { t: "b", url: "https://openreview.net/x" },                   // 같은 제목
+    { t: "C", url: "https://arxiv.org/abs/2601.00002" },
+    { t: "C again", url: "https://arxiv.org/abs/2601.00002" },     // 목록 안 중복
+  ]);
+  assert.deepEqual([...out].map(d => d.t), ["A: One", "B", "C"]);
+  assert.equal(out[0], mine[0]);
+  assert.equal(out[2]._bare, true);
+  assert.equal(mine.length, 2);
+});
+
+test("공유 목록이 없으면 내 항목만", () => {
+  assert.equal(mergeList([{ t: "A" }], null).length, 1);
+});
+
+test("저장소의 전체 목록이 빠짐없이 화면에 들어감", () => {
+  const load = f => JSON.parse(readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+  const cfg = load("config.json");
+  for (const t of cfg.tabs.filter(t => t.group === "papers")) {
+    const list = load(listFile(t));
+    const key = d => d.t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+    const shown = [...mergeList([], list)].map(key);
+    assert.deepEqual([...new Set(list.map(key))].filter(k => !shown.includes(k)), [], t.key); // 빠진 제목 없음
+    assert.equal(new Set(shown).size, shown.length, t.key);                                    // 같은 제목 두 번 없음
+  }
+});
