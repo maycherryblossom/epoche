@@ -59,11 +59,14 @@ test("matchQuery: empty query matches everything", () => {
 
 const { listFile, mergeList } = ctx.Items;
 
-test("공유 목록 파일: 논문 탭만, 설정으로 끌 수 있음", () => {
+test("공유 목록 파일: 아는 데이터 파일만, 설정으로 끌 수 있음", () => {
   assert.equal(listFile({ group: "papers", file: "data/papers-etc.json" }), "list/papers.json");
   assert.equal(listFile({ group: "papers", file: "data/papers-chi.json" }), "list/papers-chi.json");
   assert.equal(listFile({ group: "papers", file: "data/papers-mine.json" }), "");
-  assert.equal(listFile({ file: "feed.json" }), "");
+  assert.equal(listFile({ file: "feed.json" }), "list/feed.json");
+  assert.equal(listFile({ file: "social.json" }), "list/social.json");
+  assert.equal(listFile({ file: "data/startups.json" }), "list/startups.json");
+  assert.equal(listFile({ file: "feed.json" }, false), "");
   assert.equal(listFile({ group: "papers", file: "data/papers-etc.json" }, false), "");
 });
 
@@ -94,5 +97,17 @@ test("저장소의 전체 목록이 빠짐없이 화면에 들어감", () => {
     const shown = [...mergeList([], list)].map(key);
     assert.deepEqual([...new Set(list.map(key))].filter(k => !shown.includes(k)), [], t.key); // 빠진 제목 없음
     assert.equal(new Set(shown).size, shown.length, t.key);                                    // 같은 제목 두 번 없음
+  }
+});
+
+test("뉴스·사용기·스타트업도 빠짐없이 들어가고 제목이 있음", () => {
+  const load = f => JSON.parse(readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+  for (const t of load("config.json").tabs.filter(t => !t.group)) {
+    const list = load(listFile(t)), out = [...mergeList(cleanItems(load(t.file)), list)];
+    const key = d => t.kind === "startup" ? d.nm : d.url; // 스타트업은 링크가 겹칠 수 있다
+    const keys = new Set(out.map(key));
+    assert.deepEqual(list.filter(d => !keys.has(key(d))), [], t.key);
+    assert.equal(keys.size, out.length, t.key);
+    assert.deepEqual(list.filter(d => !(t.kind === "feed" ? d.title : d.nm)), [], t.key);
   }
 });

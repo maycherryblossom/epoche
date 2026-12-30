@@ -172,6 +172,10 @@ const S=x=>x?`<span>${esc(x)}</span>`:'';
 const tagline=d=>d._tg.map(t=>esc(TN[t]||t)).join(', ');
 const meta=(d,parts)=>{const p=parts.filter(Boolean);return `<div class="mt">${p[0]||''}${d.ag?'<span class="ag">에이전틱</span>':''}${isNew(d)?'<span class="nw">새</span>':''}${p.slice(1).join('')}</div>`};
 const row=d=>{const t=tabOf(d);const mix=V.key==='all';const st=`style="--c:var(--${esc(d.th)})"`;
+ if(d._bare&&t.kind==='feed')return `<article class="it" ${st}>${meta(d,[`<span class="ty">${esc(catOf(d))}</span>`,mix?S(t.name):'',S(d.who),S(d.pf)])}
+<h3>${A(d.url,esc(d.title||d.who||d.src))}</h3><p class="ft">${esc(d.d)} · 주제 ${tagline(d)}<br>출처 ${A(d.url,esc(d.src||'원문 보기'))}</p></article>`;
+ if(d._bare&&t.kind==='startup')return `<article class="it" ${st}>${meta(d,[`<span class="ty">${esc(catOf(d))}</span>`,mix?S(t.name):'',S(d.tp),S(d.v)])}
+<h3>${A(d.url,esc(d.nm||d.t))}</h3><p class="ft">${esc(d.au)} · ${esc(d.d)} · 주제 ${tagline(d)}<br>${A(d.url,'출처 보기')}</p></article>`;
  if(t.kind==='feed'){const pts=d.pts||[];
   return `<article class="it" ${st}>${meta(d,[`<span class="ty">${esc(catOf(d))}</span>`,mix?S(t.name):'',S(d.who),S(d.pf)])}
 <h3>${A(d.url,esc(d.title))}</h3>

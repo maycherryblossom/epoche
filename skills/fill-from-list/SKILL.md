@@ -1,14 +1,14 @@
 ---
 name: fill-from-list
-description: Use when bringing papers, news, and hands-on reports from the shared list (list/) into your own site data. The list holds only facts such as dates, categories, and links, so open each source and write the summaries and titles yourself following the write-summary rules. Use instead of, or together with, direct collection (collect-news, collect-papers).
+description: Use when bringing papers, news, and hands-on reports from the shared list (list/) into your own site data. The list holds only titles, facts such as dates and categories, and links, so open each source and write the summaries and titles yourself following the write-summary rules. Use instead of, or together with, direct collection (collect-news, collect-papers).
 ---
 
 # Filling from the shared list (fill-from-list)
 
 **Output language: the summaries and titles you write (`hook`, `s`, `title`, `pts`) are in Korean.**
 
-The shared list holds the **facts** of items someone collected each day: date (`d`), category (`th`), whether it is about agents (`ag`), paper title, authors, and venue (`t`, `au`, `v`), company, source, and platform (`who`, `src`, `pf`), and link (`url`).
-It does not contain summaries, news titles, or thumbnails. Text and images involve copyright and attribution, so **the receiving side opens the source and writes them itself, and makes thumbnails on its own machine.**
+The shared list holds the **facts** of items someone collected each day: date (`d`), category (`th`), whether it is about agents (`ag`), paper title, authors, and venue (`t`, `au`, `v`), company, source, and platform (`who`, `src`, `pf`), a one-line title for news and hands-on reports (`title`), and link (`url`).
+It does not contain summaries or thumbnails. Text and images involve copyright and attribution, so **the receiving side opens the source and writes them itself, and makes thumbnails on its own machine.**
 
 ## 0. Updating the list
 
@@ -48,7 +48,7 @@ python3 scripts/shared_list.py todo --out /tmp/todo.json
 3. Write the text. The rules are in the `write-summary` skill:
    - Papers: `hook`, `s`. Assign a new `id` following your file's rules.
    - Startups: `hook` (a noun phrase saying what they build), `s` (1–2 sentences: what the team does, and facts found in the source such as founding year, location, size). `img` is `false`.
-   - News and hands-on reports: `title`, `pts`.
+   - News and hands-on reports: `title`, `pts`. The list's `title` may be used after checking it against the source.
 4. Use the list's fact fields as they are, but if they differ from the source, follow the source (date, venue name, etc.). Write a venue name only when confirmed.
 5. Set `tg` using topic ids from your config. If it is hard to decide, leave it out (the site adds tags from keywords).
 6. Do not write thumbnails (`img`, `f`, `w`, `h`) by hand. `epoche thumbs` fills them in chapter 3.

@@ -1,8 +1,9 @@
 """공유 목록 (표준 라이브러리만).
 
-공유 목록(list/)은 수집한 항목의 사실 정보만 담는다: 날짜, 분류, 제목(논문), 저자, 출처, 링크.
+공유 목록(list/)은 수집한 항목의 사실 정보만 담는다: 날짜, 분류, 제목, 저자, 출처, 링크.
 종류: 논문(학회·arXiv, TAP, CHI, SIGGRAPH), 스타트업, 뉴스, 사용기.
-요약·뉴스 제목·썸네일처럼 글이나 그림인 것은 넣지 않는다. 그 부분은 받는 쪽 에이전트가
+뉴스·사용기 제목은 수집할 때 새로 쓴 한 줄이다 (기사 원제목을 옮긴 것이 아니다).
+요약·썸네일은 넣지 않는다. 그 부분은 받는 쪽 에이전트가
 skills/fill-from-list/SKILL.md대로 원문을 열어 직접 채운다.
 
   python3 scripts/shared_list.py export --site <내 site 폴더> --out list    # 목록 만들기 (공유하는 쪽)
@@ -16,7 +17,7 @@ from pathlib import Path
 # 주제 태그(tg)는 만든 사람의 config에 묶여 있어 넣지 않는다. 받는 쪽이 자기 config로 붙인다.
 PAPER = ("d", "th", "t", "au", "v", "url", "ag")
 STARTUP = ("d", "th", "nm", "tp", "t", "au", "v", "url", "ag")
-FEED = ("d", "th", "who", "src", "url", "ag")
+FEED = ("d", "th", "who", "title", "src", "url", "ag")
 # 목록 이름 → (내 사이트 데이터 파일(site 폴더 기준), 남기는 필드)
 LISTS = {
     "papers": ("data/papers-etc.json", PAPER),
@@ -25,7 +26,7 @@ LISTS = {
     "papers-siggraph": ("data/papers-siggraph.json", PAPER),
     "startups": ("data/startups.json", STARTUP),
     "feed": ("feed.json", FEED),
-    "social": ("social.json", ("d", "th", "pf", "who", "src", "url", "ag")),
+    "social": ("social.json", ("d", "th", "pf", "who", "title", "src", "url", "ag")),
 }
 KEEP = {k: v[1] for k, v in LISTS.items()}
 SITE_FILES = {k: v[0] for k, v in LISTS.items()}
@@ -74,10 +75,11 @@ def add_skipped(path, urls, reason=""):
 
 
 def todo(listed, mine, since=None, skipped=()):
-    have = {x.get("url") for x in mine} | set(skipped)
+    # 스타트업은 여러 곳이 같은 소개 페이지를 링크하므로 이름(nm)까지 본다
+    have, skipped = {(x.get("url"), x.get("nm")) for x in mine}, set(skipped)
     res = []
     for x in listed:
-        if x.get("url") in have:
+        if (x.get("url"), x.get("nm")) in have or x.get("url") in skipped:
             continue
         if since and x.get("d", "") < since:
             continue

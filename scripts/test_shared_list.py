@@ -18,9 +18,9 @@ class StripTest(unittest.TestCase):
         out = sl.strip("papers", PAPER)
         self.assertEqual(set(out), {"d", "th", "t", "au", "v", "url", "ag"})
 
-    def test_news_drops_title_and_points(self):
+    def test_news_keeps_title_and_drops_points(self):
         out = sl.strip("feed", NEWS)
-        self.assertNotIn("title", out)
+        self.assertEqual(out["title"], "제목")
         self.assertNotIn("pts", out)
         self.assertEqual(out["who"], "회사")
 
@@ -36,6 +36,10 @@ class TodoTest(unittest.TestCase):
         listed = [sl.strip("feed", NEWS), sl.strip("feed", dict(NEWS, url="https://example.com/b"))]
         todo = sl.todo(listed, mine=[NEWS])
         self.assertEqual([x["url"] for x in todo], ["https://example.com/b"])
+
+    def test_startups_sharing_a_page_are_told_apart_by_name(self):
+        listed = [{"url": "p", "nm": "가"}, {"url": "p", "nm": "나"}]
+        self.assertEqual(sl.todo(listed, [{"url": "p", "nm": "가"}]), [{"url": "p", "nm": "나"}])
 
     def test_since_filter(self):
         old = dict(sl.strip("feed", NEWS), d="2026-11-01", url="https://example.com/old")

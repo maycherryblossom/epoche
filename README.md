@@ -35,19 +35,19 @@ cd epoche
 python3 -m http.server -d site 8000
 ```
 
-Open http://localhost:8000. You see every paper in the shared `list/` right away. A few example items also have summaries. Papers without a summary show only the title, authors, venue, and link.
+Open http://localhost:8000. You see everything in the shared `list/` right away: papers, startups, news, and hands-on reports. A few example items also have summaries. The rest show only the title, who or which venue it is from, and the link.
 
 There are three ways to use it. You can combine the second and third.
 
 | Option | What you do |
 |---|---|
-| Just look | Browse and search the full paper list. Run `git pull` for the latest. Nothing else to set up. |
+| Just look | Browse and search the full list. Run `git pull` for the latest. Nothing else to set up. |
 | Use the shared list | Pull the daily list from this repository and let your agent write the summaries. |
 | Collect your own | Edit `site/config.json` with your topics and have your agent collect from scratch. |
 
 ### Using the shared list
 
-The `list/` folder holds what was collected here: the daily papers, news, and hands-on reports, plus curated lists of TAP, CHI 2026, and SIGGRAPH papers and of startups from accelerator programs. It contains facts only: date, category, paper title and authors, source, and link. Summaries, headlines, and thumbnails are left out on purpose. Your agent opens each source and writes its own summary.
+The `list/` folder holds what was collected here: the daily papers, news, and hands-on reports, plus curated lists of TAP, CHI 2026, and SIGGRAPH papers and of startups from accelerator programs. It contains the date, category, title, authors or company, source, and link. Titles of news and hands-on reports are one-line Korean titles written at collection time, not the original headlines. Summaries and thumbnails are left out on purpose. Your agent opens each source and writes its own summary.
 
 ```bash
 git remote add upstream https://github.com/maycherryblossom/epoche.git
@@ -55,7 +55,7 @@ git fetch upstream
 git checkout upstream/main -- list/
 ```
 
-The page now shows the new papers with title, authors, venue, and link. It reads them through `site/list`, a symlink to `list/`. (On Windows, turn on symlink support in Git before cloning.) News, hands-on reports, and startups appear only after they are filled in.
+The page now shows the new items with title and link. It reads them through `site/list`, a symlink to `list/`. (On Windows, turn on symlink support in Git before cloning.)
 
 To add summaries, ask your agent to "fill from the shared list". Run the same three commands again whenever you want the latest list. The agent only picks up items that are not in your data yet. Items it decided to leave out are recorded in `skipped.json`, so they do not come back.
 
@@ -70,7 +70,7 @@ Edit these parts of `site/config.json`:
 - `collect.papers.seeds`: arXiv IDs of papers you consider central. The collector follows their citations and recommendations, which catches papers whose titles do not contain your keywords.
 - `collect.news`: a one-line description of your field, sources to check, and search terms
 - `inbox`: your Obsidian vault name and inbox folder
-- `showList`: set to `false` to hide shared-list papers you have not filled in
+- `showList`: set to `false` to hide shared-list items you have not filled in
 
 Clear the example data by setting `site/data/papers-etc.json`, `site/feed.json`, and `site/social.json` to `[]`. Then ask your agent to collect today's papers or today's news.
 
@@ -137,7 +137,7 @@ Run it locally if you can. Cloud agents often block the sites the collector need
 
 ```
 site/          reading page, config.json, and data files
-list/          shared daily list (facts and links only)
+list/          shared daily list (titles, facts, and links; no summaries)
 skills/        instructions for the agent, one folder per task
 AGENTS.md      entry point for agents
 scripts/       arXiv candidates, shared list, collection checks
@@ -164,4 +164,4 @@ python3 -m unittest scripts/test_paper_candidates.py scripts/test_shared_list.py
 
 - Code (`site/*.js`, `site/*.html`, `site/*.css`, `scripts/`, `epoche/`, `automation/`): [MIT](LICENSE)
 - Documentation, skills, and the summaries in the example data: [CC BY 4.0](LICENSE-docs)
-- `list/` holds bibliographic data and links. The papers and articles it points to belong to their authors.
+- `list/` holds bibliographic data, one-line titles, and links. The papers and articles it points to belong to their authors.

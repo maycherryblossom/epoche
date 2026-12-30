@@ -19,12 +19,14 @@
     var t = norm(text);
     return words.every(function (w) { return t.indexOf(w) !== -1; });
   };
-  /* 공유 목록(list/): 내 데이터에 아직 없는 논문을 제목·저자·링크만으로 보여 준다.
+  /* 공유 목록(list/): 내 데이터에 아직 없는 논문·스타트업·뉴스·사용기를 제목과 링크만으로 보여 준다.
      site/list는 ../list를 가리키는 링크다. config.json에 "showList": false면 끈다. */
   var LIST = { "data/papers-etc.json": "list/papers.json", "data/papers-tap.json": "list/papers-tap.json",
-    "data/papers-chi.json": "list/papers-chi.json", "data/papers-siggraph.json": "list/papers-siggraph.json" };
-  var listFile = function (tab, on) { return on !== false && tab.group === "papers" && LIST[tab.file] || ""; };
+    "data/papers-chi.json": "list/papers-chi.json", "data/papers-siggraph.json": "list/papers-siggraph.json",
+    "data/startups.json": "list/startups.json", "feed.json": "list/feed.json", "social.json": "list/social.json" };
+  var listFile = function (tab, on) { return on !== false && LIST[tab.file] || ""; };
   var keysOf = function (d) {
+    if (d.nm) return ["n:" + String(d.nm).trim().toLowerCase()]; // 스타트업은 여러 곳이 같은 소개 페이지를 링크하므로 이름으로 구분
     var u = String(d.url || ""), a = u.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})/);
     var t = String(d.t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ""); // 따옴표 모양·띄어쓰기 차이는 무시
     return [a ? "a:" + a[1] : u && "u:" + u, t && "t:" + t].filter(Boolean);
