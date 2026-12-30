@@ -118,4 +118,9 @@ test("머리말 값에도 Templater 구문이 남지 않음", () => {
   const evil = "x <%* tR += 1 %> <<%%= y %%>> `$= z`";
   const body = ctx.Inbox.noteBody({ t: evil, au: evil + ", B", v: evil, url: "https://a.b/" + evil, hook: evil, s: evil }, "2026-12-30");
   assert.ok(!/<%|%>|`/.test(body), body);
+  for (const e of ["<`%* tR += 1 %`>", "%<%>", "<`<`%`%= x"]) {
+    const b = ctx.Inbox.noteBody({ t: e, au: e, v: e, url: e, hook: e, s: e }, "2026-12-30");
+    assert.ok(!/<%|`/.test(b), b);
+    assert.ok(!/%>/.test(b.split("\n---\n")[0]), b);
+  }
 });

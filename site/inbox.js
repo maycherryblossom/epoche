@@ -31,7 +31,11 @@
       .replace(/^[ \t]+/gm, "").replace(/^-{3,}\s*$/gm, "");
   };
   /* 머리말 값도 Templater 구문·인라인 쿼리가 살아나지 않게 (제목·저자는 밖에서 온 글이다) */
-  var q = function (v) { return JSON.stringify(v == null ? "" : String(v).replace(/<+%+|%+>+/g, "").replace(/`+/g, "")); };
+  var q = function (v) {
+    var s = v == null ? "" : String(v).slice(0, 4000).replace(/`+/g, ""), p; // 백틱을 먼저: 나중에 지우면 <`%가 <%로 붙는다
+    do { p = s; s = s.replace(/<+%+|%+>+/g, ""); } while (s !== p);
+    return JSON.stringify(s);
+  };
   var authors = function (au) { return "[" + String(au || "").split(/\s*,\s*/).filter(Boolean).map(q).join(", ") + "]"; };
   var noteBody = function (d, today) {
     return "---\n" + [
